@@ -7,6 +7,8 @@
 //
 // Run before every build and every `npm run dev` (package.json:
 // prebuild, predev), or by hand: npm run content.
+// It asks the API itself, not its cache (apicdn), so that a build started
+// by a publish has what was just published.
 // It never stops a build: if the CMS can't be reached, the file stays as
 // it was (it is kept in git for that) and a line says so.
 import {writeFileSync} from 'node:fs';
@@ -35,7 +37,7 @@ const clean = (value) =>
       : value;
 
 try {
-  const url = `https://${PROJECT}.apicdn.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
+  const url = `https://${PROJECT}.api.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
   const response = await fetch(url, {signal: AbortSignal.timeout(30000)});
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   const {result} = await response.json();
