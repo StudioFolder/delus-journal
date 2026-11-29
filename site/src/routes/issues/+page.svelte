@@ -138,7 +138,9 @@
   </div>
 </Panel>
 
-<Panel area="rest" class="on-ground from-top">
+<!-- (the grid's panel lies over the carousel: while the grid is hidden it
+     lets the pointer through, to the covers under it) -->
+<Panel area="rest" class="on-ground from-top{grid ? '' : ' pass-through'}">
   <div class="grid fade next" class:is-hidden={!grid} out:leave|global>
     {#each {length: cells}, i}
       {@const issue = newestFirst[i]}
@@ -247,6 +249,9 @@
   }
   a.cover {
     display: block;
+  }
+  :global(.panel.pass-through) {
+    pointer-events: none;
   }
   /* Switching views nothing moves: the carousel fades out at once and
      comes back once the grid has gone */
