@@ -8,6 +8,8 @@ of what was loaded. **Don't import these files again** (`--replace` would put
 old texts back over the Studio's), and don't edit the site's data to change
 the contents. The scripts that write into the CMS (update-contributions,
 update-figures, fix-2026-11-29) refuse to run unless given `--anyway`.
+(fill-alt-texts is not one of them: it writes the alternative texts of the
+images, from alt-texts.json, and only into fields that are empty.)
 What follows is how the contents were first loaded.
 
 Content prepared as files, to load into the CMS with one command each.

@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {alt} from '../objects/alt'
 
 const pad = (n?: number) => (typeof n === 'number' ? String(n).padStart(2, '0') : '??')
 
@@ -79,7 +80,7 @@ export const issue = defineType({
           type: 'image',
           description:
             'The image that stands for the piece in the issue’s contents (the gallery and grid of the issue page). Empty: its first image. To use one of its images: Select → Browse, and pick it (it is not uploaded twice).',
-          fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string', description: 'Short description for screen readers and search engines.'})],
+          fields: [alt],
         }),
         defineField({name: 'text', title: 'Text', type: 'richText'}),
         defineField({name: 'pages', title: 'Pages', type: 'string', description: 'In print, e.g. 4–7 (for the citation)'}),

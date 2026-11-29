@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {alt} from './alt'
 
 // An image with caption and credit — used everywhere images appear
 export const figure = defineType({
@@ -7,12 +8,7 @@ export const figure = defineType({
   type: 'image',
   options: {hotspot: true},
   fields: [
-    defineField({
-      name: 'alt',
-      title: 'Alternative text',
-      type: 'string',
-      description: 'Short description for screen readers and search engines.',
-    }),
+    alt,
     defineField({
       name: 'label',
       title: 'Figure letter',
