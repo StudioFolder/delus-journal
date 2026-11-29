@@ -3,7 +3,7 @@
 // their contributions), the people, the news, About, Imprint, Privacy and
 // Site settings; and the images and files they use (address, size, and
 // for an image its pixels and whether it has a transparency).
-// src/lib/data/cms.ts turns them into the site's shapes.
+// src/lib/data/cms.server.ts turns them into the site's shapes.
 //
 // Run before every build and every `npm run dev` (package.json:
 // prebuild, predev), or by hand: npm run content.

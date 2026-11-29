@@ -12,9 +12,10 @@
   import {page} from '$app/state';
   import Panel from '#lib/grid/Panel.svelte';
   import {leave} from '#lib/motion/leave.ts';
-  import {legal} from '#lib/data/fixtures.ts';
 
-  let {children} = $props();
+  // (the two titles: among what every page has — routes/+layout.ts)
+  let {data, children} = $props();
+  const legal = $derived(data.site.legal);
 </script>
 
 <Panel area="band" inset class="on-band from-top">

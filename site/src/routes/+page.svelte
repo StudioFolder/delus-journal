@@ -55,7 +55,7 @@
   when the visitor has asked for reduced motion.
 -->
 <script lang="ts">
-  import {onDestroy} from 'svelte';
+  import {onDestroy, untrack} from 'svelte';
   import {afterNavigate} from '$app/navigation';
   import Panel from '#lib/grid/Panel.svelte';
   import {COVER_COLUMNS} from '#lib/grid/layouts.ts';
@@ -64,11 +64,10 @@
   import {time} from '#lib/motion/time.ts';
   import {still} from '#lib/motion/still.ts';
   import {STEP, steps} from '#lib/motion/wheel.ts';
-  import {home} from '#lib/data/fixtures.ts';
   import Acronyms from '#lib/type/Acronyms.svelte';
   import Inlines from '#lib/article/Inlines.svelte';
   import Dots from '#lib/home/Dots.svelte';
-  import {shown as shownOf, type Tag} from '#lib/home/highlights.ts';
+  import type {Tag} from '#lib/home/highlights.ts';
   import {opens} from '#lib/type/links.ts';
   import Picture from '#lib/image/Picture.svelte';
 
@@ -83,6 +82,9 @@
   );
   let statement: HTMLElement;
   let column: HTMLElement;
+  // (the statement and the highlights, as they are shown: the page's load, +page.server.ts)
+  let {data} = $props();
+  const home = untrack(() => data);
   const words = home.statement.split(' ');
   let drop = $state(0); // how far below their final places statement and highlight start (px)
   let imageShown = $state(hasPlayed('home-intro'));
@@ -129,7 +131,7 @@
   });
 
   // ---------- Highlights ----------
-  const highlights = home.highlights.map(shownOf);
+  const highlights = home.highlights;
   let at = $state(0); // the highlight on view
   let swapping = $state(false); // one highlight is replacing another
   let hidden = $state(false); // text and image faded out, between two highlights

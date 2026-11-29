@@ -12,7 +12,7 @@
  * - Anything else: the site's own (the journal's name; the statement of
  *   the home page).
  */
-import {site, type Block, type Inline} from '#lib/data/fixtures.ts';
+import type {Block, Inline} from '#lib/data/fixtures.ts';
 import {plain} from '#lib/data/format.ts';
 
 /** The sections, by route (the names of the menu, and of the legal pages) */
@@ -27,8 +27,7 @@ export const sections: Record<string, string> = {
 };
 
 /** The site's own title, and a page's: "Chasing Water — DELUS" */
-export const siteTitle = `DELUS — ${site.tagline}`;
-export const pageTitle = (name?: string) => (name ? `${name} — DELUS` : siteTitle);
+export const pageTitle = (name?: string, tagline = '') => (name ? `${name} — DELUS` : `DELUS — ${tagline}`);
 
 /** A text as a description: plain, on one line, cut at a word's end */
 export function brief(text: string | Inline[] | undefined, max = 160): string | undefined {

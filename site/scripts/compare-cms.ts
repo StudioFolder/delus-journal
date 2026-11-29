@@ -1,8 +1,8 @@
 // Compares the site's own data (fixtures.ts) with the same contents read
-// from the CMS (cms.ts): every difference, by where it is.
+// from the CMS (cms.server.ts): every difference, by where it is.
 //   node scripts/compare-cms.ts
 import {local} from '../src/lib/data/fixtures.ts';
-import {cms} from '../src/lib/data/cms.ts';
+import {cms} from '../src/lib/data/cms.server.ts';
 
 if (!cms) throw new Error('No contents from the CMS: run node scripts/content.mjs first');
 

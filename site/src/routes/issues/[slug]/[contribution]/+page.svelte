@@ -231,6 +231,7 @@
           notes={data.contribution.notes}
           photos={data.contribution.kind === 'photoEssay'}
           conversation={data.contribution.kind === 'conversation'}
+          previews={data.previews}
           onview={(numbers) => (onView = numbers)}
           onfigure={(figure, miniature) => ((swapped = true), lightbox.show(figure, miniature))}
         />

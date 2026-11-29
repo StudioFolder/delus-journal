@@ -24,14 +24,12 @@
   import {leave} from '#lib/motion/leave.ts';
   import {time} from '#lib/motion/time.ts';
   import {still} from '#lib/motion/still.ts';
-  import {articleOf, issues, people as everyone} from '#lib/data/fixtures.ts';
+  import {untrack} from 'svelte';
   import {issueNumber} from '#lib/data/format.ts';
 
-  // Only the published issues count
-  const out = new Set(issues.filter((x) => !x.publication.forthcoming).map((x) => x.number));
-  const people = everyone
-    .map((person) => ({...person, issues: person.issues.filter((n) => out.has(n))}))
-    .filter((person) => person.issues.length);
+  // (the people of the published issues, each with where their name leads: +page.server.ts)
+  let {data} = $props();
+  const people = untrack(() => data.people);
 
   type Order = 'name' | 'issue';
   const byName = (a: (typeof people)[number], b: (typeof people)[number]) =>
@@ -75,7 +73,7 @@
     <ul>
       {#each sorts[shown] as person, i (person.slug)}
         <li class="row hover fade" class:is-hidden={hidden} style:--i={i} out:leave|global>
-          <a href={articleOf(person.slug)?.href ?? `/contributors/${person.slug}/`}>{person.name}</a>
+          <a href={person.href}>{person.name}</a>
           <span class="issues">{person.issues.map(issueNumber).join(', ')}</span>
         </li>
       {/each}

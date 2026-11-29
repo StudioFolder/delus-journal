@@ -1,8 +1,9 @@
 import {error} from '@sveltejs/kit';
-import {issues, journal, type Contribution} from '#lib/data/fixtures.ts';
+import {issues, journal, lean, type Contribution} from '#lib/data/fixtures.ts';
+import {previewsOf} from '#lib/data/images.ts';
 import {citationOf, editorialTitle, editorsOf, issueLabel, surnameFirst} from '#lib/data/format.ts';
 import {brief, opening} from '#lib/head/head.ts';
-import type {EntryGenerator, PageLoad} from './$types';
+import type {EntryGenerator, PageServerLoad} from './$types';
 
 // Which URLs to generate (placeholder list until Sanity is connected)
 export const entries: EntryGenerator = () => issues.map((x) => ({slug: x.slug}));
@@ -12,7 +13,7 @@ export const entries: EntryGenerator = () => issues.map((x) => ({slug: x.slug}))
 // issue's editors as its people, and its text and notes when the
 // issue has them (Issue 01, from the print; CMS: the issue's Editorial
 // field).
-export const load: PageLoad = ({params}) => {
+export const load: PageServerLoad = ({params}) => {
   const issue = issues.find((x) => x.slug === params.slug);
   if (!issue) error(404);
   const authors = editorsOf(issue);
@@ -32,5 +33,5 @@ export const load: PageLoad = ({params}) => {
   const citation = citationOf(issue, contribution, by, journal);
   // The page's head: "A Note from the Editors, Issue 01", and how the text opens
   const title = `${editorialTitle}, ${issueLabel(issue.number)}`;
-  return {contribution, authors, issue, citation, title, description: brief(opening(contribution.body))};
+  return {contribution, authors, issue: lean(issue), citation, previews: previewsOf(contribution.body), title, description: brief(opening(contribution.body))};
 };

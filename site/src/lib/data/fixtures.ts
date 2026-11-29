@@ -1,6 +1,19 @@
 import {articleHref, slugOf, type Credit} from './format.ts';
 import {pictures, places} from './figures.generated.ts';
-import {cms} from './cms.ts';
+import {cms} from './cms.server.ts';
+
+// THE CONTENTS STAY ON THE SERVER — this file holds everything the CMS
+// has (through cms.server.ts) and the old hand-made data: every text of
+// the journal. It is read where the pages are built — a page's `load` in
+// +page.server.ts / +layout.server.ts, the prerendered files (site.json,
+// search.json, sitemap.xml) — and each page is given only what it shows,
+// written into that page. So a visitor downloads the text of the page
+// opened, not the whole journal.
+// SO: a component, a +page.ts or anything else that runs in the browser
+// takes its contents from the page's data (`data`, `page.data`), and
+// from here only *types* (`import type`). Importing a value from here
+// into the browser's code stops the build ("cannot import … .server.ts
+// into code that runs in the browser"): that is the guard, on purpose.
 import * as bordoclima from './articles/bordoclima.ts';
 import * as breit from './articles/breit.ts';
 import * as dam from './articles/dam.ts';
@@ -373,6 +386,14 @@ const localIssues: Issue[] = [
     contributions: withSlugs(contents2)
   }
 ];
+
+// An issue without its pieces' texts (their abstracts, texts and notes):
+// what a `load` hands over when a page needs the issue, not its articles
+export const lean = (issue: Issue): Issue => ({
+  ...issue,
+  editorial: issue.editorial && {...issue.editorial, body: undefined, notes: undefined},
+  contributions: issue.contributions.map((c) => ({...c, abstract: undefined, body: undefined, notes: undefined}))
+});
 
 // The issues, newest first: the order of every list of them
 // THE FIGURES' IMAGES — the one thing read from the CMS so far

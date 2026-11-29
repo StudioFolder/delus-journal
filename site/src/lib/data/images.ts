@@ -9,7 +9,7 @@
  * Used by the issue's page (gallery, grid, Phone list) and by the links
  * to an article in a text (the miniature in the margin: ArticleBody).
  */
-import {issues, type Img, type Issue} from './fixtures.ts';
+import {issues, type Block, type Img, type Inline, type Issue} from './fixtures.ts';
 import {articleHref} from './format.ts';
 
 const formats = [4 / 5, 3 / 2, 1, 2 / 3, 16 / 9, 3 / 4];
@@ -28,4 +28,22 @@ export function imageAt(href: string) {
     const i = issue.contributions.findIndex((c) => articleHref(issue, c) === href);
     if (i >= 0) return entryImage(issue, i + 1);
   }
+}
+
+/** The images of the articles a text links to, by address (what ArticleBody shows beside a link) */
+export function previewsOf(body?: Block[]) {
+  const previews: Record<string, {ratio: number; image?: Img}> = {};
+  const look = (parts: string | Inline[]) => {
+    if (typeof parts === 'string') return;
+    for (const part of parts) {
+      if (typeof part !== 'object' || !('link' in part)) continue;
+      const image = imageAt(part.href);
+      if (image) previews[part.href] = image;
+    }
+  };
+  for (const block of body ?? []) {
+    if (typeof block === 'string' || Array.isArray(block)) look(block);
+    else if ('quote' in block) look(block.quote);
+  }
+  return previews;
 }

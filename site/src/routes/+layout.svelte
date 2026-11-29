@@ -35,11 +35,13 @@
   import {ready} from '#lib/search/keyboard.ts';
   import * as wireframe from '#lib/image/wireframe.svelte.ts';
   import {side, watch} from '#lib/pointer/side.svelte.ts';
-  import {site, home, legal, issues} from '#lib/data/fixtures.ts';
-  import {brief, pageTitle, sections} from '#lib/head/head.ts';
+  import {pageTitle, sections} from '#lib/head/head.ts';
   import {issueLabel} from '#lib/data/format.ts';
 
-  let {children} = $props();
+  // (`data.site`: the few things every page needs from the contents — +layout.ts)
+  let {data, children} = $props();
+  const site = $derived(data.site);
+  const legal = $derived(data.site.legal);
 
   // The page's head (#lib/head/head.ts): its title and description — its
   // own (from its `load`), its section's, or the site's — and the same
@@ -50,9 +52,10 @@
         ? page.status === 404
           ? 'Page not found'
           : 'Error'
-        : (page.data.title ?? sections[page.route.id ?? ''])
+        : (page.data.title ?? sections[page.route.id ?? '']),
+      site.tagline
     ),
-    description: (!page.error && page.data.description) || brief(home.statement),
+    description: (!page.error && page.data.description) || site.description,
     url: `${site.url}${page.url.pathname}`,
     type: page.data.contribution ? 'article' : 'website'
   });
@@ -120,7 +123,7 @@
   // is over the band. Elsewhere (a contributor's page) always "Back".
   const issue = $derived(
     page.route.id?.startsWith('/issues/[slug]/')
-      ? issues.find((x) => x.slug === page.params.slug)
+      ? site.issues.find((x) => x.slug === page.params.slug)
       : undefined
   );
   const overBand = $derived(side.now === 'band'); // (#lib/pointer/side.svelte.ts)

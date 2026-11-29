@@ -42,13 +42,14 @@
   import {TEXT_COLUMNS} from '#lib/grid/layouts.ts';
   import {leave} from '#lib/motion/leave.ts';
   import {still} from '#lib/motion/still.ts';
-  import {posts} from '#lib/data/fixtures.ts';
   import {monthYear, plainText} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import {pageTitle} from '#lib/head/head.ts';
   import NewsText from './NewsText.svelte';
 
-  let {children} = $props();
+  // (the news: the section's load, +layout.server.ts)
+  let {data, children} = $props();
+  const posts = untrack(() => data.posts);
 
   // Whether the list was already on view: then the texts opening only
   // replace what was on the right (`.fade.next`), they don't arrive with

@@ -70,7 +70,6 @@
   import {time} from '#lib/motion/time.ts';
   import ArticleNote from './ArticleNote.svelte';
   import type {Block, Figure, Img, Inline} from '#lib/data/fixtures.ts';
-  import {imageAt} from '#lib/data/images.ts';
   import Picture from '#lib/image/Picture.svelte';
 
   type Props = {
@@ -78,10 +77,11 @@
     notes?: Inline[][];
     photos?: boolean; // a photo essay: the figures large, in the column
     conversation?: boolean; // an interview: the speakers' names in Styrene
+    previews?: Record<string, {ratio: number; image?: Img}>; // the images of the articles the text links to, by address (from the page's load)
     onview?: (numbers: number[]) => void; // the note numbers on the screen, in order
     onfigure?: (figure: Figure, miniature: HTMLElement) => void; // a figure was clicked: to see it larger
   };
-  let {blocks, notes = [], photos = false, conversation = false, onview, onfigure}: Props = $props();
+  let {blocks, notes = [], photos = false, conversation = false, previews = {}, onview, onfigure}: Props = $props();
 
   // An interview's speaker opening a paragraph: capitals, then an em space
   const speakerAt = /^(\p{Lu}[\p{Lu}\p{M} .'’-]*)(?=\u2003)/u;
@@ -194,7 +194,7 @@
   let covered = $state<number[]>([]); // the blocks whose figure it lies on
   async function point(e: Event) {
     const link = (e.target as Element).closest?.('.underlined')?.querySelector('a');
-    const image = link && imageAt(link.getAttribute('href') ?? '');
+    const image = link && previews[link.getAttribute('href') ?? ''];
     if (!link || !image) return;
     // The line where the link starts, one unit under its top (as a figure)
     const block = link.closest('p, blockquote') ?? body;

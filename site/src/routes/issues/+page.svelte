@@ -51,12 +51,16 @@
   import {carry} from '#lib/motion/carry.ts';
   import {time} from '#lib/motion/time.ts';
   import Inlines from '#lib/article/Inlines.svelte';
-  import {newestFirst} from '#lib/data/fixtures.ts';
+  import {untrack} from 'svelte';
   import {issueLabel, issueNumber} from '#lib/data/format.ts';
   import {opens} from '#lib/type/links.ts';
   import Picture from '#lib/image/Picture.svelte';
   import PointerWord from '#lib/pointer/PointerWord.svelte';
   import {word} from '#lib/pointer/word.svelte.ts';
+
+  // (the issues, newest first: the page's load, +page.server.ts)
+  let {data} = $props();
+  const newestFirst = untrack(() => data.issues);
 
   // How wide a cover is on the screen (Picture: which file to ask for):
   // 13 columns of 36 in the row; in the grid, at most half the space

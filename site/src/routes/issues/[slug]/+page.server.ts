@@ -1,5 +1,5 @@
 import {error} from '@sveltejs/kit';
-import {issues, journal, peopleOf} from '#lib/data/fixtures.ts';
+import {issues, journal, lean, peopleOf} from '#lib/data/fixtures.ts';
 import {
   articleHref,
   editorialHref,
@@ -10,12 +10,14 @@ import {
 } from '#lib/data/format.ts';
 import {entryImage} from '#lib/data/images.ts';
 import {brief} from '#lib/head/head.ts';
-import type {EntryGenerator, PageLoad} from './$types';
+import type {EntryGenerator, PageServerLoad} from './$types';
 
 // Which URLs to generate (placeholder list until Sanity is connected)
 export const entries: EntryGenerator = () => issues.map((x) => ({slug: x.slug}));
 
-// The issue and its table of contents: each contribution with its
+// (On the server — the contents are read only there: see #lib/data/fixtures.ts,
+// THE CONTENTS STAY ON THE SERVER. What is returned is written into the page.)
+// The issue (without its articles' texts) and its table of contents: each contribution with its
 // address and the names of its people. First comes the editorial, as in
 // print: the editors' note (editorialTitle), by the issue's editors, at its own
 // address (CMS: the issue's Editorial field).
@@ -24,7 +26,7 @@ export const entries: EntryGenerator = () => issues.map((x) => ({slug: x.slug}))
 // A forthcoming issue has no table of contents (Marco, 24 Nov: its
 // contributions are not published yet): the page shows its abstract and,
 // to the right, its cover alone.
-export const load: PageLoad = ({params}) => {
+export const load: PageServerLoad = ({params}) => {
   const issue = issues.find((x) => x.slug === params.slug);
   if (!issue) error(404);
   const rows = [
@@ -42,5 +44,5 @@ export const load: PageLoad = ({params}) => {
   const citation = issue.publication.forthcoming ? undefined : issueCitationOf(issue, journal);
   // The page's head: "Issue 01, Chasing Water" (Issue 00's title is the journal's name)
   const title = issue.title === 'DELUS' ? issueLabel(issue.number) : `${issueLabel(issue.number)}, ${issue.title}`;
-  return {issue, contents, citation, title, description: brief(issue.abstract)};
+  return {issue: lean(issue), contents, citation, title, description: brief(issue.abstract)};
 };

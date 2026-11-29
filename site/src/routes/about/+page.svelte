@@ -16,7 +16,9 @@
   import Panel from '#lib/grid/Panel.svelte';
   import {TEXT_COLUMNS} from '#lib/grid/layouts.ts';
   import {leave} from '#lib/motion/leave.ts';
-  import {about} from '#lib/data/fixtures.ts';
+
+  let {data} = $props();
+  const about = $derived(data.about);
   import Blocks from '#lib/type/Blocks.svelte';
   import Credits from '#lib/type/Credits.svelte';
   import Newsletter from '#lib/newsletter/Newsletter.svelte';

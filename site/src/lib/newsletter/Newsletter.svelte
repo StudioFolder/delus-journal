@@ -24,7 +24,7 @@
 <script lang="ts">
   import Panel from '#lib/grid/Panel.svelte';
   import {leave} from '#lib/motion/leave.ts';
-  import {site} from '#lib/data/fixtures.ts';
+  import {page} from '$app/state';
 
   let {i = 0, inline = false}: {i?: number; inline?: boolean} = $props();
   const id = $props.id(); // the page has two of them: each its own field id
@@ -44,7 +44,7 @@
       <button type="submit" aria-label="Subscribe"></button>
     </div>
     <!-- Gives the form its width: two columns and the footer's tagline -->
-    <span class="measure" aria-hidden="true">{site.tagline}</span>
+    <span class="measure" aria-hidden="true">{page.data.site.tagline}</span>
   </form>
 {/snippet}
 
