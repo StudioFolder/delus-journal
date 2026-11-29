@@ -139,7 +139,7 @@ export const issue = defineType({
     // The publisher: the colophon's row and the end of the issue's citation ("Berlin: Hatje Cantz")
     defineField({name: 'publisher', title: 'Publisher', type: 'string', group: 'publication', initialValue: 'Hatje Cantz'}),
     defineField({name: 'publisherPlace', title: 'Publisher’s city', type: 'string', group: 'publication', initialValue: 'Berlin', description: 'For the citation: Berlin: Hatje Cantz'}),
-    defineField({name: 'buyUrl', title: 'Hatje Cantz link', type: 'url', group: 'publication'}),
+    defineField({name: 'buyUrl', title: 'Publisher’s link', type: 'url', group: 'publication', description: 'The issue’s page at the publisher, where it is bought: Buy ↗ on the site'}),
     defineField({
       name: 'availability',
       title: 'Availability',

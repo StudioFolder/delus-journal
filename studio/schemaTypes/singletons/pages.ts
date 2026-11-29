@@ -93,7 +93,7 @@ export const siteSettings = defineType({
     // kinds of content can be a highlight: an issue, a news item (a post)
     // or an article (picked inside its issue, as for a link). The site
     // shows each kind with its own block: an issue its number with Buy
-    // (from its Hatje Cantz link) or "forthcoming", and its abstract.
+    // (from its Publisher’s link) or "forthcoming", and its abstract.
     defineField({
       name: 'highlights',
       title: 'Highlights',
