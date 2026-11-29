@@ -9,8 +9,8 @@
   middle, 2 units from the bottom edge. In it, the article's functions
   as words, in the small Styrene (--type-ui), quiet → full ink (.hover),
   4 units apart as the items of the menu:
-  - Download: the pill grows (below) and says what the file is ("PDF
-    file, 4.6 MB": `pdfSize`, in bytes), quiet, then Download — the
+  - Download: the pill grows (below) and says what the file is ("PDF,
+    4.6 MB": `pdfSize`, in bytes), quiet, then Download — the
     article's PDF (`pdf`; without one it is there but does nothing, as
     on the band) — and Close;
   - Cite: the pill grows (below) and shows the beginning of the
@@ -45,7 +45,6 @@
   import {leave} from '#lib/motion/leave.ts';
   import {time} from '#lib/motion/time.ts';
   import {still} from '#lib/motion/still.ts';
-  import {opens} from '#lib/type/links.ts';
   import {ready, take} from '#lib/search/keyboard.ts';
   import Cite from './Cite.svelte';
   import {megabytes} from '#lib/data/format.ts';
@@ -204,9 +203,9 @@
         </form>
       {:else if shown === 'file'}
         <div class="row">
-          <p class="file">{pdfSize ? `PDF file, ${megabytes(pdfSize)}` : 'PDF file'}</p>
+          <p class="file">{pdfSize ? `PDF, ${megabytes(pdfSize)}` : 'PDF'}</p>
           <span class="hover">
-            {#if pdf}<a href={pdf} {...opens(pdf)}>Download</a>{:else}<span class="none">Download</span>{/if}
+            {#if pdf}<a href="{pdf}?dl=">Download</a>{:else}<span class="none">Download</span>{/if}
           </span>
           <span class="hover"><button type="button" onclick={() => (file = false)}>Close</button></span>
         </div>

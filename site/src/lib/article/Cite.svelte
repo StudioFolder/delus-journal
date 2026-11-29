@@ -16,6 +16,7 @@
 <script lang="ts">
   import {onDestroy} from 'svelte';
   import {time} from '#lib/motion/time.ts';
+  import {copy} from './copy.ts';
 
   let {
     citation,
@@ -27,30 +28,9 @@
 
   let copied = $state(false);
   let back: ReturnType<typeof setTimeout>;
-  // Copies the text: through the Clipboard API where the page is served
-  // securely (https, localhost); elsewhere — a phone on the local dev
-  // server, over plain http — the API is missing, and the old way is
-  // used: a hidden field selected and copied, in the tap itself
-  async function write(text: string) {
-    if (window.isSecureContext && navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.readOnly = true; // no keyboard on a phone
-    field.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0; font-size: 16px';
-    document.body.append(field);
-    field.select();
-    field.setSelectionRange(0, text.length); // iOS
-    const done = document.execCommand('copy');
-    field.remove();
-    if (!done) throw new Error('not copied');
-  }
-
   async function cite() {
     try {
-      await write(citation);
+      await copy(citation); // (copy.ts)
     } catch {
       return; // the browser refused: nothing was copied, so nothing is claimed
     }

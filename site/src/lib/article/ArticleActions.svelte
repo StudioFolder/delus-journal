@@ -2,13 +2,18 @@
   What a reader can do with an article — two words, pure text, in small
   capitals (.label), quiet → full ink under the pointer (.hover), one per
   line, one unit apart:
-  - Download: the link to the article's PDF (`pdf`). Without one it is
-    there but does nothing (for now: no article has its PDF yet).
-  - Cite: copies the citation to the clipboard; the word then reads
-    "Copied" for a moment (Cite.svelte).
+  - Download: a title (not a link: the link is its detail, below).
+    Without a PDF it is there all the same.
+  - Cite: a title; its detail, the citation, is what copies it to the
+    clipboard (Marco, 29 Nov): under the pointer the citation turns to
+    full ink and the title reads "Copy", lit; a click on either copies,
+    and the title reads "Copied" for a moment (--copied-time), as Cite.svelte.
   DETAILS (`details`: while the pointer is over the band; always where
-  nothing can hover): under Download, the file and its size ("PDF file,
-  3.1 MB"); under Cite, the citation (ending with its DOI), the journal
+  nothing can hover): under Download, the file and its size ("PDF,
+  3.1 MB"), which is the link that downloads it (Sanity's ?dl=: saved,
+  not opened) — quiet, full ink under the pointer, and a small arrow
+  pointing down fades in at its end (as the arrow of the links to other
+  sites, at the size of the colophon's; Marco, 29 Nov); under Cite, the citation (ending with its DOI), the journal
   in italics (Styrene has no italic file yet: slanted by the browser). In
   the small Styrene (--type-ui), quiet, one unit under their word.
   Opening, once the notes above have faded out, the room is made (the
@@ -16,9 +21,10 @@
   at once. The page brings the notes back after (.band-notes.waits).
 -->
 <script lang="ts">
-  import {opens} from '#lib/type/links.ts';
   import Inlines from './Inlines.svelte';
-  import Cite from './Cite.svelte';
+  import {onDestroy} from 'svelte';
+  import {time} from '#lib/motion/time.ts';
+  import {copy} from './copy.ts';
   import type {Inline} from '#lib/data/fixtures.ts';
   import {megabytes, plain} from '#lib/data/format.ts';
 
@@ -28,27 +34,59 @@
     citation,
     details = false
   }: {pdf?: string; pdfSize?: number; citation: Inline[]; details?: boolean} = $props();
+
+  // Cite: pointed at (the citation or its title, with a mouse), copied
+  let pointed = $state(false);
+  let copied = $state(false);
+  let back: ReturnType<typeof setTimeout>;
+  const point = (e: PointerEvent) => e.pointerType === 'mouse' && (pointed = true);
+  async function cite() {
+    try {
+      await copy(plain(citation));
+    } catch {
+      return; // the browser refused: nothing was copied, so nothing is claimed
+    }
+    copied = true;
+    clearTimeout(back);
+    back = setTimeout(() => (copied = false), time('--copied-time'));
+  }
+  onDestroy(() => clearTimeout(back));
 </script>
 
 <div class="actions" class:details>
   <div class="action">
-    <span class="hover label">
-      {#if pdf}<a href={pdf} {...opens(pdf)}>Download</a>{:else}<span class="none">Download</span>{/if}
-    </span>
+    <span class="label title">Download</span>
     <div class="more">
       <div>
         <div class="text">
-          <p>{pdfSize ? `PDF file, ${megabytes(pdfSize)}` : 'PDF file'}</p>
+          {#if pdf}
+            <p><span class="hover file"><a href="{pdf}?dl=">{pdfSize ? `PDF, ${megabytes(pdfSize)}` : 'PDF'}</a></span></p>
+          {:else}
+            <p>{pdfSize ? `PDF, ${megabytes(pdfSize)}` : 'PDF'}</p>
+          {/if}
         </div>
       </div>
     </div>
   </div>
   <div class="action">
-    <Cite class="label" citation={plain(citation)} />
+    <span class="hover label" class:active={pointed || copied}>
+      <button type="button" onclick={cite} onpointerenter={point} onpointerleave={() => (pointed = false)} aria-live="polite"
+        >{copied ? 'Copied' : pointed ? 'Copy' : 'Cite'}</button
+      >
+    </span>
     <div class="more">
       <div>
         <div class="text">
-          <p><Inlines parts={citation} sc={false} /></p>
+          <p class="hover" class:active={pointed}>
+            <button
+              type="button"
+              class="citation"
+              aria-label="Copy the citation"
+              onclick={cite}
+              onpointerenter={point}
+              onpointerleave={() => (pointed = false)}><Inlines parts={citation} sc={false} /></button
+            >
+          </p>
         </div>
       </div>
     </div>
@@ -66,8 +104,37 @@
     display: grid;
     justify-items: start;
   }
-  .none {
+  .action button {
+    cursor: pointer;
+  }
+  /* The citation as a button: the text's own look, left-aligned */
+  .citation {
+    text-align: left;
+  }
+  .title {
+    color: var(--ink-quiet);
     cursor: default;
+  }
+  /* The PDF's line: the arrow pointing down at its end, only under the
+     pointer (as .link's, styles.css: 7px, a 1px stroke) */
+  .file::after {
+    content: '';
+    display: inline-block;
+    width: calc(0.875 * var(--u));
+    height: calc(0.875 * var(--u));
+    margin-left: var(--u);
+    background: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.143'%3E%3Cpath d='M4 0.5V7.5M0.5 4 4 7.5 7.5 4'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0;
+    transition:
+      opacity var(--hover),
+      --lit var(--hover);
+  }
+  .file:hover::after,
+  .file:focus-within::after {
+    --lit: 1;
+    opacity: 1;
   }
 
   /* The details: a row that opens (its height), then their text fades in */
