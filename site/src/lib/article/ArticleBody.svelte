@@ -23,6 +23,10 @@
     it doesn't (a figure without a letter never is), with the start of
     that paragraph; a figure that would
     touch the one before it moves down, one line after it.
+    A figure set "In the text" in the CMS (Place) is not in the margin:
+    large, in the column, between the paragraphs, where it stands among
+    them (ArticleFigure, `inText`), on every screen; the margin's
+    figures go on around it.
     In a photo essay (`photos`) the figures are not in the margin nor
     among the paragraphs: they come all together after the text, in
     their order, as a grid — as the images of an issue: four per row
@@ -116,6 +120,8 @@
   const figureBlocks = $derived(
     blocks.flatMap((b, i) => (typeof b === 'object' && 'figure' in b ? [i] : []))
   );
+  // …and those of them in the margin (not "In the text"): the ones placed
+  const marginBlocks = $derived(figureBlocks.filter((i) => !(blocks[i] as {figure: Figure}).figure.inText));
 
   // Where the text of a block names a figure — "(FIG. A)", "(FIG. H, C)":
   // how far down that line is, from the start of the block
@@ -145,9 +151,9 @@
     // on phones the figures stay in the column: nothing to place (and the
     // notes unfolding there resize the text at every frame)
     if (matchMedia('(max-width: 767px)').matches) return;
-    const figures = [...body.querySelectorAll<HTMLElement>('.figure')];
+    const figures = [...body.querySelectorAll<HTMLElement>('.figure:not(.in-text)')];
     if (!figures.length || photos) return; // (a photo essay: they stay in the column)
-    const indexes = blocks.flatMap((b, i) => (typeof b === 'object' && 'figure' in b ? [i] : []));
+    const indexes = marginBlocks;
     // First out of the text's column, so that the text takes its final place
     if (tops.length === 0) {
       const none: (number | undefined)[] = [];
@@ -163,7 +169,7 @@
     let free = 0; // where the figure before ends
     for (const [n, el] of figures.entries()) {
       let block = el.previousElementSibling;
-      while (block?.classList.contains('figure')) block = block.previousElementSibling;
+      while (block?.matches('.figure:not(.in-text)')) block = block.previousElementSibling;
       let top = free;
       if (block) {
         const label = (blocks[indexes[n]] as {figure: Figure}).figure.label;
@@ -204,8 +210,8 @@
     await tick();
     if (!previewed || !miniature) return;
     const mine = miniature.getBoundingClientRect();
-    const indexes = blocks.flatMap((b, i) => (typeof b === 'object' && 'figure' in b ? [i] : []));
-    covered = [...body.querySelectorAll('.figure')].flatMap((el, n) => {
+    const indexes = marginBlocks;
+    covered = [...body.querySelectorAll('.figure:not(.in-text)')].flatMap((el, n) => {
       const r = el.getBoundingClientRect();
       return mine.height && r.top < mine.bottom && r.bottom > mine.top ? [indexes[n]] : [];
     });

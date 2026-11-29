@@ -660,3 +660,5 @@ export const pictures: Record<string, Record<string, Img>> = {
     }
   }
 };
+// Each figure's Place, per piece, in the order of its figures ('text', 'margin', or null: never set).
+export const places: Record<string, ('text' | 'margin' | null)[]> = {};

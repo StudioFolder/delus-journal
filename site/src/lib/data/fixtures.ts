@@ -1,5 +1,5 @@
 import {articleHref, slugOf, type Credit} from './format.ts';
-import {pictures} from './figures.generated.ts';
+import {pictures, places} from './figures.generated.ts';
 import * as bordoclima from './articles/bordoclima.ts';
 import * as breit from './articles/breit.ts';
 import * as dam from './articles/dam.ts';
@@ -51,7 +51,9 @@ export type Inline = string | {em: string} | {link: string; href: string} | {not
 // Waterscapes' three): its box draws nothing behind it (Picture.svelte)
 export type Img = {url: string; width: number; height: number; alpha?: boolean};
 // (`image`: none until the figure has its file — its box is drawn all the same)
-export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img};
+// `inText`: large, in the text's column, between the paragraphs — not a
+// miniature in the margin (Sanity: the figure's Place, "In the text")
+export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img; inText?: boolean};
 // A block: a paragraph (a plain string, or inline pieces), a quote
 // (Sanity: the Quote style), a chapter title (Sanity: the Heading style)
 // or a figure (Sanity: an image between two paragraphs), placed after the
@@ -375,14 +377,19 @@ export const issues: Issue[] = [
 // a figure that has its file there gets it, and takes the file's own
 // proportions (it is shown whole). A figure is matched by its place among
 // the figures of its text: fig0, fig1 … (its key in the CMS).
+// Its Place comes the same way, image or not; where the CMS has none, the
+// figure keeps what it has here (`inText` in the article's file).
 const pictured = (piece: string, body?: Block[]) => {
-  const files = pictures[piece];
-  if (!files || !body) return body;
+  const files = pictures[piece] ?? {};
+  const placed = places[piece] ?? [];
+  if (!body) return body;
   let n = 0;
   return body.map((block) => {
     if (typeof block !== 'object' || Array.isArray(block) || !('figure' in block)) return block;
-    const image = files[`fig${n++}`];
-    return image ? {figure: {...block.figure, image, ratio: Math.round((image.width / image.height) * 1000) / 1000}} : block;
+    const image = files[`fig${n}`];
+    const place = placed[n++];
+    const figure = place ? {...block.figure, inText: place === 'text'} : block.figure;
+    return {figure: image ? {...figure, image, ratio: Math.round((image.width / image.height) * 1000) / 1000} : figure};
   });
 };
 // The cover image of a piece (Cover image in the CMS) comes the same way,

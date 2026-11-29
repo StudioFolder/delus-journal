@@ -19,7 +19,16 @@
     follows the paragraph that refers to it, half the text wide; on
     phones the image two thirds of the column wide, centred, its caption
     as wide as the column, two units under it.
-  - Between the two (768–1199px) it is not shown, for now.
+  - Between the two (768–1199px) it is not shown, for now — but a figure
+    in the text is.
+  - `figure.inText` (the CMS's Place: "In the text"; Marco, 29 Nov): on
+    every screen in the text's column, between the paragraphs, in the
+    middle of it, a little smaller than the text (Marco, 29 Nov): 14 of
+    its 16 columns on Wide, 20 of 22 on Medium, 22 of 25 on Narrow (on
+    phones as wide as the column) — or less, so that the whole image fits the height of
+    the screen (12 units kept free above and below, as a photo essay's
+    on phones); its caption as wide as the image, under it, always shown
+    (Marco, 29 Nov). The page doesn't place it (no `top`).
   - `top` given (desktop, by ArticleBody): a miniature in the margin to
     the right of the text — one column after it, 4 columns wide — that
     far down from the start of the text.
@@ -49,6 +58,7 @@
   // How wide the image is on the screen (for Picture: which file to ask for)
   const SIZES = {
     miniature: '(max-width: 767px) 62vw, 12vw', // two thirds of the column; 4 columns of 36
+    inText: '(max-width: 767px) 90vw, (max-width: 1199px) 70vw, 45vw', // the text's column
     photo: '(max-width: 767px) 90vw, (max-width: 1439px) 22vw, 16vw' // the column; a cell of the grid
   };
 
@@ -76,6 +86,7 @@
   class:placed={top !== undefined}
   class:covered
   class:photo
+  class:in-text={figure.inText && !photo}
   style:--ratio={figure.ratio}
   style:top={top === undefined ? null : `${top}px`}
   data-figure={id}
@@ -93,7 +104,7 @@
     }}
     ><Picture
       image={figure.image}
-      sizes={photo ? SIZES.photo : SIZES.miniature}
+      sizes={photo ? SIZES.photo : figure.inText ? SIZES.inText : SIZES.miniature}
     /></button
   >
   {#if figure.label || words.length}
@@ -126,6 +137,18 @@
       display: none;
     }
   }
+  /* A figure in the text (see `figure.inText` above): the column's width
+     or less, centred; its image as wide as it, its caption too */
+  .in-text {
+    --less: 2; /* columns fewer than the text: Wide and Medium */
+    width: min(100% - var(--less) * var(--col), (100vh - 24 * var(--u)) * var(--ratio));
+    margin-inline: auto;
+  }
+  @media (max-width: 1199px) {
+    .in-text {
+      --less: 3; /* Narrow: 22 of 25 */
+    }
+  }
   .image {
     position: relative; /* holds its picture */
     display: block;
@@ -147,6 +170,12 @@
     }
     .photo .image {
       width: min(100%, (100vh - 24 * var(--u)) * var(--ratio));
+    }
+    .figure.in-text {
+      width: min(100%, (100vh - 24 * var(--u)) * var(--ratio));
+    }
+    .in-text .image {
+      width: 100%;
     }
   }
   figcaption {
@@ -180,12 +209,13 @@
       opacity: 0;
       transition: opacity var(--hover);
     }
-    .photo .word {
+    .photo .word,
+    .in-text .word {
       opacity: 1;
       transition: none;
     }
-    .figure:not(.photo):hover .word,
-    .figure:not(.photo) .image:focus-visible + figcaption .word {
+    .figure:not(.photo, .in-text):hover .word,
+    .figure:not(.photo, .in-text) .image:focus-visible + figcaption .word {
       opacity: 1;
       /* twice as fast as the home statement */
       transition: opacity calc(var(--word-time) / 2) ease-in-out calc(var(--n) * var(--word-step) / 2);
@@ -199,7 +229,7 @@
   /* Narrow (768–1199px): the text takes the margin's place; no figures
      for now (see the article's page) */
   @media (min-width: 768px) and (max-width: 1199px) {
-    .figure:not(.photo) {
+    .figure:not(.photo, .in-text) {
       display: none;
     }
   }
