@@ -22,6 +22,11 @@
   of covers sideways until that issue's cover is in place, and the
   abstract fades out and in to that issue's. It stays there until
   another one is pointed at. The row of the issue on view is in full ink.
+  The left and right arrow keys move it one issue on or back (desktop;
+  not past the first or the last; Marco, 29 Nov).
+  A cover is a link to its issue, as its row (the row is the keyboard's
+  way there: the cover is left out of the tab order); over it the pointer
+  is the word Read (use:word, #lib/pointer) — in the grid too.
 
   GRID — a button on the footer's line, at the left of the space right
   of the band (ViewSwitch, the mirror of the tone switch), turns the carousel into a
@@ -50,6 +55,8 @@
   import {issueLabel, issueNumber} from '#lib/data/format.ts';
   import {opens} from '#lib/type/links.ts';
   import Picture from '#lib/image/Picture.svelte';
+  import PointerWord from '#lib/pointer/PointerWord.svelte';
+  import {word} from '#lib/pointer/word.svelte.ts';
 
   // How wide a cover is on the screen (Picture: which file to ask for):
   // 13 columns of 36 in the row; in the grid, at most half the space
@@ -86,12 +93,27 @@
     return () => clearTimeout(timer);
   });
 
+  // The arrow keys, in the carousel on desktop: one issue on or back. Not
+  // while typing (the search field), nor with a modifier (Alt+← is the
+  // browser's back)
+  function onkeydown(e: KeyboardEvent) {
+    if (grid || innerWidth < 768 || e.altKey || e.metaKey || e.ctrlKey) return;
+    if ((e.target as Element).closest?.('input, textarea, [contenteditable]')) return;
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    at = Math.max(0, Math.min(newestFirst.length - 1, at + step));
+  }
+
   // Carousel or grid
   let grid = $state(false);
   let switched = $state(false); // true once the view has been changed
   // Full rows: the empty cells still carry the dividers
   const cells = Math.ceil(newestFirst.length / 2) * 2;
 </script>
+
+<svelte:window {onkeydown} />
+<PointerWord />
 
 <Panel area="right" cols={COVER_COLUMNS} class="on-ground">
   <div
@@ -103,13 +125,15 @@
     out:leave|global
   >
     {#each newestFirst as issue, i (issue.slug)}
-      <div
+      <a
         class="cover"
-        role="img"
+        href="/issues/{issue.slug}/"
         aria-label="Cover of {issue.title}"
+        tabindex="-1"
+        use:word={grid ? '' : 'Read'}
         onpointerenter={() => (at = i)}
         use:carry={grid ? `hidden-cover:${issue.slug}` : `cover:${issue.slug}`}
-      ><Picture image={issue.cover} sizes={SIZES.row} /></div>
+      ><Picture image={issue.cover} sizes={SIZES.row} /></a>
     {/each}
   </div>
 </Panel>
@@ -120,12 +144,14 @@
       {@const issue = newestFirst[i]}
       <div class="cell">
         {#if issue}
-          <div
+          <a
             class="cover"
-            role="img"
+            href="/issues/{issue.slug}/"
             aria-label="Cover of {issue.title}"
+            tabindex="-1"
+            use:word={grid ? 'Read' : ''}
             onpointerenter={() => (at = i)}
-          ><Picture image={issue.cover} sizes={SIZES.grid} /></div>
+          ><Picture image={issue.cover} sizes={SIZES.grid} /></a>
         {/if}
       </div>
     {/each}
@@ -218,6 +244,9 @@
   }
   .covers .cover {
     flex: none;
+  }
+  a.cover {
+    display: block;
   }
   /* Switching views nothing moves: the carousel fades out at once and
      comes back once the grid has gone */
