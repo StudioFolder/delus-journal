@@ -1,7 +1,9 @@
 // Writes seed/issues.ndjson from the site's data (site/src/lib/data):
 // the three issues with their tables of contents, the abstracts and the
 // full texts of the essays, with their notes — in the shape of the CMS.
-// And seed/pages.ndjson: the Imprint and Privacy pages.
+// And seed/pages.ndjson: the Imprint and Privacy pages. And seed/site.ndjson:
+// Site settings (statement, highlights, footer), About, and the news items
+// that have a text (not the placeholders, titles only).
 //
 //   cd studio && node seed/make-issues.mjs
 //
@@ -9,7 +11,7 @@
 // (see README.md). Needs Node 22.18 or later (it reads the .ts files).
 import {writeFileSync} from 'node:fs';
 
-const {issues, legal} = await import(new URL('../../site/src/lib/data/fixtures.ts', import.meta.url));
+const {issues, legal, home, about, posts, site} = await import(new URL('../../site/src/lib/data/fixtures.ts', import.meta.url));
 
 // An address of the site that is an issue, its editors' note or one of
 // its contributions → the CMS's link to it (the "Article of the journal"
@@ -60,17 +62,20 @@ const block = (style, parts, id, notes = []) => {
 };
 // Short text (abstracts, footnotes): one paragraph
 const simple = (parts, id = '') => [block('normal', parts, `${id}p0`)];
-// Long text: paragraphs, quotes (Quote), chapter titles (Heading)
+// Long text: paragraphs, quotes (Quote), chapter titles (Heading), lists
+// (Bullet: one block per item)
 // (figures are left out: they need their image files, loaded by hand)
 const rich = (body, notes) =>
   body
     .filter((b) => typeof b === 'string' || Array.isArray(b) || !('figure' in b))
-    .map((b, i) =>
+    .flatMap((b, i) =>
     typeof b === 'string' || Array.isArray(b)
-      ? block('normal', b, `b${i}`, notes)
+      ? [block('normal', b, `b${i}`, notes)]
       : 'quote' in b
-        ? block('blockquote', b.quote, `b${i}`, notes)
-        : block('h3', b.heading, `b${i}`)
+        ? [block('blockquote', b.quote, `b${i}`, notes)]
+        : 'list' in b
+          ? b.list.map((item, j) => ({...block('normal', item, `b${i}-${j}`, notes), listItem: 'bullet', level: 1}))
+          : [block('h3', b.heading, `b${i}`)]
   );
 
 // (an abstract is plain text or a list of pieces: look at its first words)
@@ -134,6 +139,50 @@ const docs = issues.map((issue) => {
 const pages = legal.map((page) => ({_id: page.slug, _type: page.slug, title: page.title, text: rich(page.body, [])}));
 writeFileSync(new URL('pages.ndjson', import.meta.url), pages.map((d) => JSON.stringify(d)).join('\n') + '\n');
 for (const d of pages) console.log(`${d._id}: ${d.text.length} blocks`);
+
+// Site settings, About, the news (single pages: their id is their type;
+// a news item: post-<its URL name>). Lines of a credit: one per line, a
+// link where there is an address (as the issues' colophons).
+const lines = (list, id) =>
+  simple(list.flatMap((x, i) => [...(i ? ['\n'] : []), typeof x === 'string' ? x : x.href ? {link: x.text, href: x.href} : x.text]), id);
+const kinds = {News: 'news', Event: 'event', 'Open call': 'openCall'};
+const news = posts
+  .filter((post) => post.body)
+  .map((post) => ({
+    _id: `post-${post.slug}`,
+    _type: 'post',
+    kind: kinds[post.kind] ?? 'news',
+    title: simple(post.title, 't'),
+    slug: {_type: 'slug', current: post.slug},
+    date: post.date,
+    text: rich(post.body, [])
+  }));
+const highlight = (h, i) => {
+  const _key = `h${i}`;
+  if (h._type === 'issueHighlight') return {_key, _type: h._type, _ref: `issue-${h.issue}`};
+  if (h._type === 'newsHighlight') return {_key, _type: h._type, _ref: `post-${h.post}`};
+  return {_key, _type: h._type, article: articleLink(`/issues/${h.issue}/${h.article === 'editorial' ? 'editorial' : h.article}/`)};
+};
+const follow = about.credits.find((c) => c.label === 'Follow')?.value ?? [];
+const siteDocs = [
+  ...news,
+  {
+    _id: 'siteSettings',
+    _type: 'siteSettings',
+    statement: home.statement,
+    highlights: home.highlights.map(highlight),
+    footer: site.tagline,
+    social: follow.map((x, i) => ({_key: `s${i}`, _type: 'socialLink', label: 'Instagram', url: x.href}))
+  },
+  {
+    _id: 'about',
+    _type: 'about',
+    text: rich(about.text, []),
+    credits: about.credits.map((c, i) => ({_key: `r${i}`, _type: 'creditRow', label: c.label, value: lines(c.value, `r${i}`)}))
+  }
+];
+writeFileSync(new URL('site.ndjson', import.meta.url), siteDocs.map((d) => JSON.stringify(d)).join('\n') + '\n');
+console.log(`site.ndjson: Site settings (${home.highlights.length} highlights), About, ${news.length} news items`);
 
 const file = new URL('issues.ndjson', import.meta.url);
 writeFileSync(file, docs.map((d) => JSON.stringify(d)).join('\n') + '\n');

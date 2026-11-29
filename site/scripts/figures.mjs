@@ -6,8 +6,8 @@
 // its place among the figures of its text; see studio/seed/update-figures.mjs);
 // and each issue's cover (the issue's Cover field), as "<issue>" → "cover".
 // Also, for every figure (with its image or not), its Place, as set in the
-// CMS (places: per piece, in the order of its figures — 'text', 'margin',
-// or null where it was never set).
+// CMS (places: per piece, by the figure's key, as the images — only those
+// where it was set: 'text' or 'margin').
 //
 // Run before every build and every `npm run dev` (package.json:
 // prebuild, predev), or by hand: npm run figures.
@@ -23,9 +23,9 @@ const query = `*[_type == "issue"] | order(number asc) {
   "issue": slug.current,
   "issueCover": cover{${image}},
   "editorial": editorial.text[_type == "figure" && defined(asset)]${figure},
-  "editorialPlaces": editorial.text[_type == "figure"].place,
+  "editorialPlaces": editorial.text[_type == "figure" && defined(place)]{_key, place},
   "editorialCover": editorial.cover{${image}},
-  "pieces": contributions[]{"slug": slug.current, "figures": text[_type == "figure" && defined(asset)]${figure}, "places": text[_type == "figure"].place, "cover": cover{${image}}}
+  "pieces": contributions[]{"slug": slug.current, "figures": text[_type == "figure" && defined(asset)]${figure}, "places": text[_type == "figure" && defined(place)]{_key, place}, "cover": cover{${image}}}
 }`;
 const out = new URL('../src/lib/data/figures.generated.ts', import.meta.url);
 
@@ -44,7 +44,8 @@ try {
     const img = (f) => ({url: f.url, width: f.width, height: f.height, ...(f.alpha && {alpha: true})});
     if (issue.issueCover?.url && issue.issueCover.width) pictures[issue.issue] = {cover: img(issue.issueCover)};
     for (const piece of pieces) {
-      if ((piece.places ?? []).some(Boolean)) places[`${issue.issue}/${piece.slug}`] = piece.places;
+      if (piece.places?.length)
+        places[`${issue.issue}/${piece.slug}`] = Object.fromEntries(piece.places.map((f) => [f._key, f.place]));
       const figures = (piece.figures ?? []).filter((f) => f.url && f.width && f.height);
       const cover = piece.cover?.url && piece.cover.width ? [['cover', img(piece.cover)]] : [];
       if (figures.length || cover.length)
@@ -60,8 +61,8 @@ try {
 import type {Img} from './fixtures.ts';
 
 export const pictures: Record<string, Record<string, Img>> = ${JSON.stringify(pictures, null, 2)};
-// Each figure's Place, per piece, in the order of its figures ('text', 'margin', or null: never set).
-export const places: Record<string, ('text' | 'margin' | null)[]> = ${JSON.stringify(places)};
+// Each figure's Place, per piece, by the figure's key (only where it was set).
+export const places: Record<string, Record<string, 'text' | 'margin'>> = ${JSON.stringify(places)};
 `
   );
   console.log(`figures: ${n} image${n === 1 ? '' : 's'} from the CMS`);

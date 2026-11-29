@@ -24,6 +24,20 @@ from the site's data, with the issues:
 `--replace` overwrites the two pages (edits made in the Studio since would be
 lost); it does not touch anything else.
 
+## Site settings, About and the news
+
+`site.ndjson` — written by `make-issues.mjs` with the others: Site settings
+(the home page's statement, its highlights, the footer text, the Instagram
+link), the About page (its text and credits) and the news items that have a
+text (`post-…`; the placeholders D–H, titles only, are left out).
+
+    cd studio
+    node seed/make-issues.mjs
+    npx sanity dataset import seed/site.ndjson production --missing
+
+`--missing` only adds what isn't in the CMS yet: a page or a news item
+already there — edited in the Studio or not — is left as it is.
+
 ## Issues
 
 `issues.ndjson` — the three issues (`issue-00-delus`, `issue-01-chasing-water`,

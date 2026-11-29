@@ -381,13 +381,13 @@ export const issues: Issue[] = [
 // figure keeps what it has here (`inText` in the article's file).
 const pictured = (piece: string, body?: Block[]) => {
   const files = pictures[piece] ?? {};
-  const placed = places[piece] ?? [];
+  const placed = places[piece] ?? {};
   if (!body) return body;
   let n = 0;
   return body.map((block) => {
     if (typeof block !== 'object' || Array.isArray(block) || !('figure' in block)) return block;
     const image = files[`fig${n}`];
-    const place = placed[n++];
+    const place = placed[`fig${n++}`];
     const figure = place ? {...block.figure, inText: place === 'text'} : block.figure;
     return {figure: image ? {...figure, image, ratio: Math.round((image.width / image.height) * 1000) / 1000} : figure};
   });
