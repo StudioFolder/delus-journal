@@ -83,6 +83,13 @@ export const issue = defineType({
         }),
         defineField({name: 'text', title: 'Text', type: 'richText'}),
         defineField({name: 'pages', title: 'Pages', type: 'string', description: 'In print, e.g. 4–7 (for the citation)'}),
+        defineField({
+          name: 'pdf',
+          title: 'PDF',
+          type: 'file',
+          options: {accept: 'application/pdf'},
+          description: 'The editors’ note as a PDF, for "Download" on its page. Its size is shown with it, from the file.',
+        }),
         defineField({name: 'doi', title: 'DOI', type: 'string', description: 'As registered by the publisher, without https://doi.org/ — e.g. 10.61608/9783775758758-001'}),
         defineField({
           name: 'citation',

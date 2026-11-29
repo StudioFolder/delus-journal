@@ -108,7 +108,8 @@ export type Issue = {
   // contribution's (Sanity: the issue's Editorial field). Issue 01 only, so far.
   // `page`: its first page in print. `doi`: as a contribution's (Issue 00
   // has only that, so far).
-  editorial?: {page?: number; doi?: string; body?: Block[]; notes?: Inline[][]; cover?: Img};
+  // `pdf`, `pdfSize`: as a contribution's (Sanity: the Editorial's PDF)
+  editorial?: {page?: number; doi?: string; body?: Block[]; notes?: Inline[][]; cover?: Img; pdf?: string; pdfSize?: number};
   publication: {
     editedBy: string; // "Editors"
     designedBy: string; // "Graphic design"

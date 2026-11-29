@@ -22,6 +22,8 @@ export const load: PageLoad = ({params}) => {
     people: [],
     page: issue.editorial?.page,
     doi: issue.editorial?.doi,
+    pdf: issue.editorial?.pdf,
+    pdfSize: issue.editorial?.pdfSize,
     body: issue.editorial?.body,
     notes: issue.editorial?.notes
   };

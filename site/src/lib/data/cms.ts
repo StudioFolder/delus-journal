@@ -222,6 +222,7 @@ function issueOf(i: Doc): Issue {
   const editorial = e?.text?.length ? textOf(e.text) : undefined;
   const page = parseInt(e?.pages);
   const pdf = i.pdf?.asset?._ref && files.get(i.pdf.asset._ref);
+  const notePdf = e?.pdf?.asset?._ref && files.get(e.pdf.asset._ref);
   return {
     slug: i.slug.current,
     number: i.number,
@@ -234,7 +235,8 @@ function issueOf(i: Doc): Issue {
         ...(page && {page}),
         ...(e.doi && {doi: e.doi}),
         ...(editorial && {body: editorial.body, notes: editorial.notes}),
-        ...(img(e.cover) && {cover: img(e.cover)})
+        ...(img(e.cover) && {cover: img(e.cover)}),
+        ...(notePdf && {pdf: notePdf.url, pdfSize: notePdf.size})
       }
     }),
     publication: {
