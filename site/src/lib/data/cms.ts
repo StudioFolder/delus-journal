@@ -10,7 +10,8 @@
  * journal: its address on the site); a Footnote on a word → {note: n}
  * after it, n counted through the text, its text in `notes`; Bold has no
  * place on the site and is dropped (its words stay). Quote → {quote},
- * Heading → {heading}, Bullet or Numbered items → one {list}. An image in
+ * Heading → {heading}, a run of Bullet items → one {list}, of Numbered
+ * items → one {list, numbered}. An image in
  * a text → {figure}: its file, proportions, letter, caption and Place.
  */
 import raw from './cms.generated.json' with {type: 'json'};
@@ -119,6 +120,7 @@ function figureOf(f: Doc): Figure | undefined {
   if (!image) return undefined; // (an image without its file: nothing to show)
   return {
     ...(f.label && {label: f.label}),
+    ...(f.alt && {alt: f.alt}),
     ratio: ratioOf(image),
     caption: simpleParts(f.caption),
     image,
@@ -154,8 +156,10 @@ function newsText(text: Pt): NewsBlock[] {
     const parts = tidy(inlines(block));
     const last = out.at(-1);
     if (block.listItem) {
-      if (last && typeof last === 'object' && !Array.isArray(last) && 'list' in last) last.list.push(parts);
-      else out.push({list: [parts]});
+      const numbered = block.listItem === 'number';
+      if (last && typeof last === 'object' && !Array.isArray(last) && 'list' in last && !!last.numbered === numbered)
+        last.list.push(parts);
+      else out.push({list: [parts], ...(numbered && {numbered})});
     } else if (block.style === 'h3') out.push({heading: plain(block)});
     else if (block.style === 'blockquote') out.push({quote: parts});
     else out.push(parts);

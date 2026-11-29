@@ -9,6 +9,15 @@
 import {readFileSync} from 'node:fs';
 import {getCliClient} from 'sanity/cli';
 
+// RETIRED (29 Nov 2026): the site reads its contents from the CMS, and the
+// site's own data, which this script writes from, is an old copy — it
+// could put old texts back over work done in the Studio. It runs only
+// with --anyway (see README.md).
+if (!process.argv.includes('--anyway')) {
+  console.error('Retired: the CMS is the source of the contents now (see seed/README.md). Add --anyway to run it all the same.');
+  process.exit(1);
+}
+
 const dry = process.argv.includes('--dry-run');
 const client = getCliClient({apiVersion: '2025-01-01'});
 const seed = Object.fromEntries(

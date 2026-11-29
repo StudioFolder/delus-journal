@@ -59,7 +59,6 @@ export const simpleText = defineType({
       marks: {
         decorators: [
           {title: 'Italic', value: 'em'},
-          {title: 'Bold', value: 'strong'},
         ],
         annotations: [link],
       },
@@ -111,7 +110,6 @@ export const richText = defineType({
       marks: {
         decorators: [
           {title: 'Italic', value: 'em'},
-          {title: 'Bold', value: 'strong'},
         ],
         annotations: [
           link,

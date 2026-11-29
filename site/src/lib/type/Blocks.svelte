@@ -7,7 +7,9 @@
   - a heading: in small capitals, quiet, 2 units over what follows (as the
     sections of Imprint and Privacy);
   - a list: one item per line, each after an en dash, quiet, its text 3
-    units in (wrapped lines too) — as a note's text after its number.
+    units in (wrapped lines too) — as a note's text after its number; a
+    numbered list (Sanity: Numbered) the same, its numbers (1. 2. …)
+    in the dash's place.
   The blocks are placed by what holds them (a grid, one line — 4 units —
   between blocks).
 -->
@@ -24,11 +26,11 @@
   {:else if typeof block === 'object' && 'heading' in block}
     <h3 class="label">{block.heading}</h3>
   {:else if typeof block === 'object' && 'list' in block}
-    <ul class="display">
+    <svelte:element this={block.numbered ? 'ol' : 'ul'} class="display">
       {#each block.list as item, j (j)}
         <li><Inlines parts={item} /></li>
       {/each}
-    </ul>
+    </svelte:element>
   {:else}
     <p class="display"><Inlines parts={block} /></p>
   {/if}
@@ -46,7 +48,8 @@
     margin: 0;
     padding-left: calc(3 * var(--col));
   }
-  ul {
+  ul,
+  ol {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -60,6 +63,9 @@
     position: absolute;
     left: 0;
     color: var(--ink-quiet);
+  }
+  ol li::before {
+    content: counter(list-item) '.';
   }
 
   @media (max-width: 767px) {

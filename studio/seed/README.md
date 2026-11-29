@@ -1,5 +1,15 @@
 # Seed content
 
+**Retired (29 Nov 2026).** The site now reads all its contents from the CMS
+(site/scripts/content.mjs), and the Studio is where they are edited. The
+site's own data (site/src/lib/data/fixtures.ts and articles/) is an old copy,
+kept only as a fallback for when the CMS can't be reached and as the record
+of what was loaded. **Don't import these files again** (`--replace` would put
+old texts back over the Studio's), and don't edit the site's data to change
+the contents. The scripts that write into the CMS (update-contributions,
+update-figures, fix-2026-11-29) refuse to run unless given `--anyway`.
+What follows is how the contents were first loaded.
+
 Content prepared as files, to load into the CMS with one command each.
 
 ## People

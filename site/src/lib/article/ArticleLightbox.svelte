@@ -224,7 +224,7 @@
           class:moving
           class:small={phase === 'opening' && place !== ''}
           role="img"
-          aria-label={figure.label ? `Figure ${figure.label}` : 'Image'}
+          aria-label={[figure.label && `Figure ${figure.label}`, figure.alt].filter(Boolean).join(': ') || 'Image'}
           style:transform={place || null}
         >
           <!-- (its miniature's copy first, so it is there from the first instant) -->

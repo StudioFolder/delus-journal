@@ -54,7 +54,8 @@ export type Img = {url: string; width: number; height: number; alpha?: boolean};
 // (`image`: none until the figure has its file — its box is drawn all the same)
 // `inText`: large, in the text's column, between the paragraphs — not a
 // miniature in the margin (Sanity: the figure's Place, "In the text")
-export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img; inText?: boolean};
+// `alt`: what the image shows, for screen readers (Sanity: Alternative text)
+export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img; inText?: boolean; alt?: string};
 // A block: a paragraph (a plain string, or inline pieces), a quote
 // (Sanity: the Quote style), a chapter title (Sanity: the Heading style)
 // or a figure (Sanity: an image between two paragraphs), placed after the
@@ -469,7 +470,7 @@ export type NewsBlock =
   | Inline[]
   | {quote: string | Inline[]}
   | {heading: string}
-  | {list: (string | Inline[])[]};
+  | {list: (string | Inline[])[]; numbered?: boolean}; // numbered: 1. 2. 3. (Sanity: Numbered), else Bullet
 
 export type Post = {
   slug: string;

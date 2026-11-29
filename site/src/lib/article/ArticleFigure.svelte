@@ -14,7 +14,9 @@
   On touch screens it is always there.
   The box is a button: a click on it asks the page to show the figure
   large (`onopen`; ArticleLightbox); on it the pointer becomes the word
-  Open (use:word, #lib/pointer).
+  Open (use:word, #lib/pointer). Its name for screen readers: the
+  figure's letter and what the image shows (`alt`, the CMS's Alternative
+  text), then "see it larger".
   - In the text's column (mobile; and before the page has placed it): it
     follows the paragraph that refers to it, half the text wide; on
     phones the image two thirds of the column wide, centred, its caption
@@ -94,7 +96,7 @@
   <button
     type="button"
     class="image"
-    aria-label={figure.label ? `Figure ${figure.label}: see it larger` : 'See the image larger'}
+    aria-label={[figure.label && `Figure ${figure.label}`, figure.alt].filter(Boolean).join(': ') + (figure.label || figure.alt ? ' — see it larger' : 'See the image larger')}
     style:aspect-ratio={figure.ratio}
     use:word={'Open'}
     onclick={(e) => {
