@@ -18,5 +18,5 @@ export const structure: StructureResolver = (S) =>
       singleton(S, 'imprint', 'Imprint'),
       singleton(S, 'privacy', 'Privacy'),
       S.divider(),
-      singleton(S, 'siteSettings', 'Site settings'),
+      singleton(S, 'siteSettings', 'Home and Settings'),
     ])

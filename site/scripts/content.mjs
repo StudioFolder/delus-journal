@@ -1,0 +1,49 @@
+// Fetches the published contents of the CMS and writes them to
+// src/lib/data/cms.generated.json, as the CMS has them: the issues (with
+// their contributions), the people, the news, About, Imprint, Privacy and
+// Site settings; and the images and files they use (address, size, and
+// for an image its pixels and whether it has a transparency).
+// src/lib/data/cms.ts turns them into the site's shapes.
+//
+// Run before every build and every `npm run dev` (package.json:
+// prebuild, predev), or by hand: npm run content.
+// It never stops a build: if the CMS can't be reached, the file stays as
+// it was (it is kept in git for that) and a line says so.
+import {writeFileSync} from 'node:fs';
+
+const PROJECT = '485esptu';
+const DATASET = 'production';
+const TYPES = ['issue', 'person', 'post', 'about', 'imprint', 'privacy', 'siteSettings'];
+const query = `{
+  "docs": *[_type in ${JSON.stringify(TYPES)} && !(_id in path("drafts.**"))] | order(_id),
+  "images": *[_type == "sanity.imageAsset"] | order(_id) {_id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "alpha": metadata.hasAlpha},
+  "files": *[_type == "sanity.fileAsset"] | order(_id) {_id, url, size}
+}`;
+const out = new URL('../src/lib/data/cms.generated.json', import.meta.url);
+
+// What the site doesn't need: the CMS's own bookkeeping (but the day a
+// page was last published: Privacy's "Last updated")
+const clean = (value) =>
+  Array.isArray(value)
+    ? value.map(clean)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(
+          Object.entries(value)
+            .filter(([k]) => !['_rev', '_system', '_createdAt'].includes(k))
+            .map(([k, v]) => [k, clean(v)])
+        )
+      : value;
+
+try {
+  const url = `https://${PROJECT}.apicdn.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
+  const response = await fetch(url, {signal: AbortSignal.timeout(30000)});
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  const {result} = await response.json();
+  writeFileSync(out, JSON.stringify(clean(result)) + '\n');
+  const count = (type) => result.docs.filter((d) => d._type === type).length;
+  console.log(
+    `content: ${count('issue')} issues, ${count('person')} people, ${count('post')} news items, ${result.images.length} images from the CMS`
+  );
+} catch (error) {
+  console.warn(`content: the CMS could not be reached (${error.message}) — the contents stay as they were`);
+}

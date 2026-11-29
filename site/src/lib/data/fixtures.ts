@@ -1,5 +1,6 @@
 import {articleHref, slugOf, type Credit} from './format.ts';
 import {pictures, places} from './figures.generated.ts';
+import {cms} from './cms.ts';
 import * as bordoclima from './articles/bordoclima.ts';
 import * as breit from './articles/breit.ts';
 import * as dam from './articles/dam.ts';
@@ -276,7 +277,7 @@ const contents2: Entry[] = [
   {title: 'Fields of Gold', people: ['emily-schlickman']}
 ];
 
-export const issues: Issue[] = [
+const localIssues: Issue[] = [
   {
     slug: '00-delus',
     number: 0,
@@ -394,7 +395,7 @@ const pictured = (piece: string, body?: Block[]) => {
 };
 // The cover image of a piece (Cover image in the CMS) comes the same way,
 // as its "cover"; so does the issue's own cover (its Cover).
-for (const issue of issues) {
+for (const issue of localIssues) {
   issue.cover = pictures[issue.slug]?.cover;
   if (issue.editorial) {
     issue.editorial.body = pictured(`${issue.slug}/editorial`, issue.editorial.body);
@@ -406,11 +407,17 @@ for (const issue of issues) {
   }
 }
 
+// THE CONTENTS — from the CMS (cms.ts: what scripts/content.mjs fetched
+// before the build); the site's own data, here, only if the CMS has never
+// been reached. The site's own data stays as the source of the seed files
+// (studio/seed/make-issues.mjs: `local`, below).
+export const issues: Issue[] = cms?.issues ?? localIssues;
+
 export const newestFirst = issues.toSorted((a, b) => b.number - a.number);
 
 // The contributors of Issues 0, 1 and 2 (the same entries as studio/seed/people.ndjson).
 // `sortName` gives the alphabetical order; `issues` the issues they appear in.
-export const people = [
+const localPeople = [
   {slug: 'yumna-al-arashi', name: 'Yumna Al-Arashi', sortName: 'Al-Arashi, Yumna', issues: [1]},
   {slug: 'stefan-breit', name: 'Stefan Breit', sortName: 'Breit, Stefan', issues: [1]},
   {slug: 'akshar-gajjar', name: 'Akshar Gajjar', sortName: 'Gajjar, Akshar', issues: [1]},
@@ -442,6 +449,7 @@ export const people = [
   {slug: 'yosuke-nakamoto', name: 'Yosuke Nakamoto', sortName: 'Nakamoto, Yosuke', issues: [2]},
   {slug: 'emily-schlickman', name: 'Emily Schlickman', sortName: 'Schlickman, Emily', issues: [2]}
 ];
+export const people = cms?.people ?? localPeople;
 
 // A highlight of the home page, shaped as in the CMS: a reference to an
 // issue or to a post (here their slugs), or an article picked inside its
@@ -481,7 +489,7 @@ export type Post = {
 // 02 from its draft, the exhibition at Microscope; their dates before 15
 // Nov are guesses); D to H stay placeholders, titles only, all News, dated
 // before them.
-export const posts: Post[] = [
+const localPosts: Post[] = [
   {
     slug: 'the-open-call-for-issue-02-is-closed',
     kind: 'News',
@@ -541,13 +549,14 @@ export const posts: Post[] = [
   {slug: 'news-title-g', kind: 'News', date: '2024-11-21', title: 'News title G'},
   {slug: 'news-title-h', kind: 'News', date: '2024-09-30', title: 'News title H'}
 ];
+export const posts: Post[] = cms?.posts ?? localPosts;
 
 // The site's tagline (Site settings → Footer text in the CMS): in the
 // footer, and the measure of the newsletter's line.
 // `url`: the site's own address, without a slash at its end (the
 // addresses in the page's head, the sitemap).
 export const site = {
-  tagline: 'Journal for Landscape and Urban Studies',
+  tagline: cms?.tagline || 'Journal for Landscape and Urban Studies',
   url: 'https://delusjournal.com'
 };
 
@@ -555,7 +564,7 @@ export const site = {
 export const journal = `DELUS: ${site.tagline}`;
 
 // About: the text from the Figma About page.
-export const about = {
+const localAbout = {
   // Blocks as a news text (Sanity's rich text): the description (the
   // institute's name links to its site), then further chapters, each
   // opening with a heading — for now the sponsorship program (Marco)
@@ -580,6 +589,7 @@ export const about = {
     {label: 'Follow', value: [{text: '@delusjournal', href: 'https://www.instagram.com/delusjournal/'}]}
   ] as Credit[]
 };
+export const about = cms?.about ?? localAbout;
 
 // Imprint and Privacy: reached from the footer (the tagline gives way to
 // their links under the pointer). Drafts: what is in [brackets] is still
@@ -600,7 +610,7 @@ const lus: Inline = {link: 'Institute of Landscape and Urban Studies (LUS)', hre
 // The Department of Architecture's address (lus.arch.ethz.ch gives none)
 const address = ', Department of Architecture, ETH Zürich, Stefano-Franscini-Platz 5, 8093 Zürich, Switzerland.';
 
-export const legal: LegalPage[] = [
+const localLegal: LegalPage[] = [
   {
     slug: 'imprint',
     title: 'Imprint',
@@ -665,9 +675,10 @@ export const legal: LegalPage[] = [
     updated: '2026-11-13' // a placeholder, until the CMS gives it
   }
 ];
+export const legal: LegalPage[] = cms?.legal ?? localLegal;
 
 // Placeholder texts. Replaced by Sanity later.
-export const home = {
+const localHome = {
   statement:
     'Situated at the intersection of architecture, landscape, and urban studies, DELUS gives visibility to new topics, concepts, and perspectives shaping contemporary discourse.',
   // Highlights: what the home page shows, one at a time, in this order —
@@ -682,6 +693,7 @@ export const home = {
     {_type: 'newsHighlight', post: 'chasing-water-in-london'}
   ] satisfies Highlight[] as Highlight[]
 };
+export const home = cms?.home ?? localHome;
 
 // The people of a contribution, in their order (a slug without an
 // entry stands for itself)
@@ -696,3 +708,15 @@ export function articleOf(person: string) {
     if (contribution) return {issue, contribution, href: articleHref(issue, contribution)};
   }
 }
+
+// The site's own data, as written here (for the seed files and for
+// scripts/compare-cms.ts)
+export const local = {
+  issues: localIssues,
+  people: localPeople,
+  posts: localPosts,
+  about: localAbout,
+  legal: localLegal,
+  home: localHome,
+  tagline: 'Journal for Landscape and Urban Studies'
+};

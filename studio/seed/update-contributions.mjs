@@ -1,6 +1,7 @@
 // Writes the extracted contents into the CMS without replacing the issues:
 // a contribution's text (with its footnotes), abstract, DOI, pages and type,
-// an editors' note's text and DOI, and the issue's own abstract. Everything else is left as it is —
+// an editors' note's text and DOI, and the issue's own fields (abstract,
+// season, publication details and colophon credits). Everything else is left as it is —
 // covers, images, people, titles and anything edited in the Studio.
 //
 // It reads seed/issues.ndjson, so generate that first:
@@ -24,7 +25,7 @@ import {readFileSync} from 'node:fs';
 import {getCliClient} from 'sanity/cli';
 
 const FIELDS = ['text', 'abstract', 'doi', 'pages', 'kind'];
-const EDITORIAL = ['text', 'doi'];
+const EDITORIAL = ['text', 'doi', 'pages'];
 
 const args = process.argv.slice(2);
 const force = args.includes('--force');
@@ -81,7 +82,9 @@ for (const doc of docs) {
     tx.patch(doc._id, (p) => p.set({[path]: here}));
   };
 
-  fill('abstract', doc.abstract, now.abstract, 'issue abstract');
+  // the issue's own fields (not its cover, images, contributions, editorial)
+  for (const f of Object.keys(doc).filter((k) => !k.startsWith('_') && !['contributions', 'editorial', 'cover', 'images', 'slug', 'number', 'title'].includes(k)))
+    fill(f, doc[f], now[f], `issue · ${f}`);
 
   const keys = new Set((now.contributions ?? []).map((c) => c._key));
   for (const c of doc.contributions) {

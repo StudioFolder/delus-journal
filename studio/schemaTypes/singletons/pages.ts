@@ -85,7 +85,7 @@ export const privacy = defineType({
 
 export const siteSettings = defineType({
   name: 'siteSettings',
-  title: 'Site settings',
+  title: 'Home and Settings',
   type: 'document',
   fields: [
     defineField({name: 'statement', title: 'Homepage statement', type: 'text', rows: 3}),
@@ -167,5 +167,5 @@ export const siteSettings = defineType({
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Site settings'})},
+  preview: {prepare: () => ({title: 'Home and Settings'})},
 })

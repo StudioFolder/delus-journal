@@ -82,6 +82,7 @@ export const issue = defineType({
           fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string', description: 'Short description for screen readers and search engines.'})],
         }),
         defineField({name: 'text', title: 'Text', type: 'richText'}),
+        defineField({name: 'pages', title: 'Pages', type: 'string', description: 'In print, e.g. 4–7 (for the citation)'}),
         defineField({name: 'doi', title: 'DOI', type: 'string', description: 'As registered by the publisher, without https://doi.org/ — e.g. 10.61608/9783775758758-001'}),
         defineField({
           name: 'citation',

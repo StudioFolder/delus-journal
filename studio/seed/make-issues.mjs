@@ -11,7 +11,10 @@
 // (see README.md). Needs Node 22.18 or later (it reads the .ts files).
 import {writeFileSync} from 'node:fs';
 
-const {issues, legal, home, about, posts, site} = await import(new URL('../../site/src/lib/data/fixtures.ts', import.meta.url));
+// (the site's own data, not what it reads from the CMS)
+const {local} = await import(new URL('../../site/src/lib/data/fixtures.ts', import.meta.url));
+const {issues, legal, home, about, posts} = local;
+const site = {tagline: local.tagline};
 
 // An address of the site that is an issue, its editors' note or one of
 // its contributions → the CMS's link to it (the "Article of the journal"
@@ -122,6 +125,7 @@ const docs = issues.map((issue) => {
     })),
     ...(issue.editorial && {
       editorial: {
+        ...(issue.editorial.page && {pages: String(issue.editorial.page)}),
         ...(issue.editorial.doi && {doi: issue.editorial.doi}),
         ...(issue.editorial.body && {text: rich(issue.editorial.body, issue.editorial.notes ?? [])})
       }

@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "figures": "node scripts/figures.mjs",
-    "predev": "node scripts/figures.mjs",
+    "predev": "node scripts/content.mjs",
     "dev": "vite dev",
-    "prebuild": "node scripts/figures.mjs",
+    "prebuild": "node scripts/content.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "content": "node scripts/content.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "~4.0.1",
