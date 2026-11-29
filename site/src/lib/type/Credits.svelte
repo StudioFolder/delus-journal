@@ -10,7 +10,7 @@
     they sit in. `start`: the cascade's place of the first row, when
     something on the page comes before it (default 0);
   - `compact` (an issue's colophon): everything in the small Styrene B
-    (--type-ui), the label quiet and its lines in full ink beside it —
+    (--type-ui, on a 20px line), the label quiet and its lines in full ink beside it —
     labels in a column three grid columns wide — rows 1 unit apart. On
     phones the label column is 12 units wide.
 -->
@@ -59,10 +59,13 @@
     margin-bottom: var(--u);
   }
 
-  /* Compact: label and lines side by side, all in the small Styrene */
+  /* Compact: label and lines side by side, all in the small Styrene, on
+     a taller line than the menu's: 2.5 units, 20px (Marco, 29 Nov; off
+     the 8px grid on purpose — 24 was too airy) */
   .compact {
     gap: var(--u);
     font: var(--type-ui);
+    line-height: calc(2.5 * var(--u));
   }
   .compact > div {
     display: grid;
@@ -72,6 +75,7 @@
   }
   .compact dt {
     margin-bottom: 0;
+    line-height: inherit; /* (its own font would bring back the menu's line) */
   }
   .compact dd {
     grid-column: 2;

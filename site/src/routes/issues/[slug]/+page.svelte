@@ -595,8 +595,15 @@
      ink, to be selected; a long address breaks */
   .citation {
     font: var(--type-ui);
+    line-height: calc(2.5 * var(--u)); /* 20px, as the colophon's (Credits, compact) */
     overflow-wrap: anywhere;
     user-select: text;
+  }
+  /* From Narrow up three columns narrower than the band's content (Marco, 29 Nov) */
+  @media (min-width: 768px) {
+    .citation {
+      width: calc(100% - 3 * var(--col));
+    }
   }
 
   /* The table of contents: entries 4 units apart, 9 columns wide — one
