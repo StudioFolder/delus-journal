@@ -116,23 +116,27 @@
     cursor: default;
   }
   /* The PDF's line: the arrow pointing down at its end, only under the
-     pointer (as .link's, styles.css: 7px, a 1px stroke) */
+     pointer — drawn as the About colophon's arrows (.link, styles.css),
+     but as tall as the line's capitals (Marco, 29 Nov: 1cap, about 10px),
+     its stroke kept at their weight (1 in the 8-unit drawing ≈ 1.25px) */
   .file::after {
     content: '';
     display: inline-block;
-    width: calc(0.875 * var(--u));
-    height: calc(0.875 * var(--u));
+    width: 1cap;
+    height: 1cap;
     margin-left: var(--u);
     background: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.143'%3E%3Cpath d='M4 0.5V7.5M0.5 4 4 7.5 7.5 4'/%3E%3C/svg%3E")
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M4 0.5V7.5M0.5 4 4 7.5 7.5 4'/%3E%3C/svg%3E")
       center / contain no-repeat;
     opacity: 0;
     transition:
       opacity var(--hover),
       --lit var(--hover);
   }
+  /* (with the keyboard too, but not after a click: a clicked link keeps
+     the focus, and the arrow would stay) */
   .file:hover::after,
-  .file:focus-within::after {
+  .file:has(a:focus-visible)::after {
     --lit: 1;
     opacity: 1;
   }
