@@ -501,6 +501,10 @@ export type Post = {
   title: string | Inline[]; // italics possible (a title of an issue in it)
   body?: NewsBlock[];
   images?: {width: number; height: number}[];
+  // An event's time and place (Sanity: Time, Place — as typed): blocks
+  // at the end of the text, each under its title (events/NewsText)
+  time?: string;
+  place?: string;
 };
 
 // The news, newest first. `slug` is what the CMS generates from the title

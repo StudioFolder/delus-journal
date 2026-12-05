@@ -269,6 +269,8 @@ function postOf(p: Doc): Post {
     date: p.date,
     title: simple(p.title) ?? '',
     ...(p.text?.length && {body: newsText(p.text)}),
+    ...(p.time?.trim() && {time: p.time.trim()}),
+    ...(p.place?.trim() && {place: p.place.trim()}),
     ...(images.length && {images: images.map((i) => ({width: i.width, height: i.height}))})
   };
 }

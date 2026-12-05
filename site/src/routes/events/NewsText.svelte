@@ -14,19 +14,28 @@
     one line (4 units) between blocks;
   - the text (Sanity's rich text): paragraphs, quotes, headings, lists —
     drawn by lib/type/Blocks.svelte, as the About text;
+  - then an event's Time and Place (when filled in), each a block under
+    its title, as a section of the About text (the date above the title
+    is the day the news was published, not the event's);
   - IMAGE — the first image, under the title, centred on the text, with two
     lines below it. It fits a square box half as wide as the text: a
     horizontal image takes the box's width, a vertical one its height, so
     both weigh about the same. For now an empty frame in its proportions.
 -->
 <script lang="ts">
-  import type {Post} from '#lib/data/fixtures.ts';
+  import type {NewsBlock, Post} from '#lib/data/fixtures.ts';
   import {fullDate} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import Blocks from '#lib/type/Blocks.svelte';
 
   let {post}: {post: Post} = $props();
   const image = $derived(post.images?.[0]);
+  // The text, then Time and Place, each under its title
+  const blocks = $derived<NewsBlock[]>([
+    ...(post.body ?? []),
+    ...(post.time ? [{heading: 'Time'}, post.time] : []),
+    ...(post.place ? [{heading: 'Place'}, post.place] : [])
+  ]);
 </script>
 
 <article data-slug={post.slug}>
@@ -37,7 +46,7 @@
   {#if image}
     <div class="image" role="img" aria-label="Image" style:--ratio={image.width / image.height}></div>
   {/if}
-  <Blocks blocks={post.body ?? []} />
+  <Blocks {blocks} />
 </article>
 
 <style>
