@@ -67,7 +67,7 @@
     {href: '/about/', label: 'About'},
     {href: '/issues/', label: 'Issues'},
     {href: '/contributors/', label: 'Contributors'},
-    {href: '/events/', label: 'News'},
+    {href: '/events/', label: 'What’s On'}, // the news and events (Marco, 5 Dec)
     {href: '/search/', label: 'Search', glass: true}
   ];
   const isActive = (href: string) => page.url.pathname.startsWith(href);
@@ -582,6 +582,14 @@
     }
     nav .glass.closes .cross {
       opacity: 1;
+    }
+  }
+
+  /* Medium: the items 2.5 units apart (Marco, 5 Dec), so the four words
+     and the lens fit the Medium band's line ("What’s On"; from ~1230px) */
+  @media (min-width: 1200px) and (max-width: 1439px) {
+    nav {
+      gap: calc(2.5 * var(--u));
     }
   }
 

@@ -40,8 +40,10 @@ export const post = defineType({
       validation: (r) => r.required(),
     }),
     defineField({name: 'date', title: 'Date', type: 'date', validation: (r) => r.required()}),
-    defineField({name: 'time', title: 'Time', type: 'string', description: 'Optional, e.g. 18:30'}),
-    defineField({name: 'place', title: 'Place', type: 'string'}),
+    // An event's day and time, and place: shown at the end of the text,
+    // under the titles When and Where (the Date above is the news's own)
+    defineField({name: 'time', title: 'When', type: 'string', description: 'Optional: the event’s day and time, e.g. 12.01.2027, 18:30'}),
+    defineField({name: 'place', title: 'Where', type: 'string', description: 'Optional: the event’s place'}),
     defineField({name: 'link', title: 'Link', type: 'url'}),
     defineField({name: 'relatedIssue', title: 'Related issue', type: 'reference', to: [{type: 'issue'}]}),
     defineField({name: 'text', title: 'Text', type: 'richText'}),
