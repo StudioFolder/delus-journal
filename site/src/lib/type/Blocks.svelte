@@ -10,7 +10,8 @@
   - a list: one item per line, each after an en dash, quiet, its text 3
     units in (wrapped lines too) — as a note's text after its number; a
     numbered list (Sanity: Numbered) the same, its numbers (1. 2. …)
-    in the dash's place.
+    in the dash's place. Right after a paragraph, a list starts on the
+    next line, without a line of space.
   The blocks are placed by what holds them (a grid, one line — 4 units —
   between blocks).
 -->
@@ -19,6 +20,9 @@
   import Inlines from '#lib/article/Inlines.svelte';
 
   let {blocks}: {blocks: NewsBlock[]} = $props();
+
+  // A paragraph (a plain string or inline pieces), not a quote, heading or list
+  const paragraph = (block?: NewsBlock) => typeof block === 'string' || Array.isArray(block);
 </script>
 
 {#each blocks as block, i (i)}
@@ -27,7 +31,7 @@
   {:else if typeof block === 'object' && 'heading' in block}
     <h3 class="label">{block.heading}</h3>
   {:else if typeof block === 'object' && 'list' in block}
-    <svelte:element this={block.numbered ? 'ol' : 'ul'} class="display">
+    <svelte:element this={block.numbered ? 'ol' : 'ul'} class="display" class:tight={paragraph(blocks[i - 1])}>
       {#each block.list as item, j (j)}
         <li><Inlines parts={item} /></li>
       {/each}
@@ -61,6 +65,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* A list right after a paragraph: on the next line, without the line
+     of space the holder puts between blocks (4 units: events/NewsText,
+     about/+page) */
+  .tight {
+    margin-top: calc(-4 * var(--u));
   }
   li {
     position: relative;
