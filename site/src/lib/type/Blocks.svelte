@@ -12,6 +12,8 @@
     numbered list (Sanity: Numbered) the same, its numbers (1. 2. …)
     in the dash's place. Right after a paragraph, a list starts on the
     next line, without a line of space.
+  An empty paragraph (an empty line left in the Studio) adds one line of
+  space: above a list, it keeps the line of space (About's tiers).
   The blocks are placed by what holds them (a grid, one line — 4 units —
   between blocks).
 -->
