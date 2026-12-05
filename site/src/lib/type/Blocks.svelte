@@ -2,7 +2,8 @@
   A text in blocks, as Sanity's rich text (fixtures.ts: `NewsBlock`), in
   the large type: a news text (events/NewsText.svelte) and the About text
   — one look for both (Marco, 15 Nov). All in Louize but the headings:
-  - a paragraph (italics, links underlined, acronyms in small capitals);
+  - a paragraph (italics, links underlined, acronyms in small capitals;
+    a line break typed with Shift+Enter is kept: a new line, no space);
   - a quote: indented as in an essay (3 columns; 3 units on Phone);
   - a heading: in small capitals, quiet, 2 units over what follows (as the
     sections of Imprint and Privacy);
@@ -37,6 +38,13 @@
 {/each}
 
 <style>
+  /* A line break typed in the Studio (Shift+Enter): a new line, no space
+     (as in an essay's text, ArticleBody) */
+  p,
+  blockquote,
+  li {
+    white-space: pre-line;
+  }
   /* A heading: 2 units over what follows (as a label over its text) */
   h3 {
     margin: 0 0 calc(-2 * var(--u));
