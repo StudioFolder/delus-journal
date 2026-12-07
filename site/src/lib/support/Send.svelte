@@ -1,5 +1,5 @@
 <!--
-  THE BUTTON THAT SENDS THE SUPPORT FORM — its word (Confirm) in the
+  THE BUTTON THAT SENDS THE SUPPORT FORM — its word (Submit) in the
   footer's type, in capitals (as DELUS), in a pill drawn with the fields'
   line (Marco, 7 Dec): 1px, quiet; in ink once everything is filled in
   (`ready`), the word with it. Under the pointer the pill fills with the

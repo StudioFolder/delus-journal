@@ -9,7 +9,7 @@ export type Kind = 'donation' | 'sponsorship';
 /** The form's id, for the button that sends it from outside it (the page) */
 export const FORM_ID = 'support-form';
 /** The button's word */
-export const SEND = 'Confirm';
+export const SEND = 'Submit';
 
 export type Draft = {
   kind: Kind;

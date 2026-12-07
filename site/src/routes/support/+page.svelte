@@ -13,7 +13,7 @@
   affiliation, quiet), there only when it has anyone in it.
 
   ON THE FOOTER'S LINE, under a form: the button that sends it
-  (Confirm, quiet until everything is filled in) and, two columns after it,
+  (Submit, quiet until everything is filled in) and, two columns after it,
   the note on what follows — the invoice (the CMS) — as DELUS and the
   tagline in the footer. The form scrolls under them, fading out above
   their line. Not once the form is sent, nor by the sponsors' list.

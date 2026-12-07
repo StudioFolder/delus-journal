@@ -15,6 +15,10 @@
   cascade in. Only the page moves, as one piece (a transform).
   Where the page scrolls the window (FLOW, in the styles) it stays
   meanwhile where it was scrolled to.
+
+  Support (Marco, 7 Dec): from Narrow up a word at the top right of the
+  screen, on the menu's line, on every page but Support's own (SUPPORT,
+  below); on Phone a word of the menu, as the others.
 -->
 <script lang="ts">
   import '#lib/styles.css';
@@ -63,12 +67,15 @@
   // The menu. Home has no item: "DELUS" in the footer leads there.
   // Search is drawn, not written, on the band (`glass`: a lens at the
   // right end of the menu's line); in the Phone menu it is a word.
-  const nav = [
+  // Support is in this list on Phone only (`phone`): from Narrow up it
+  // stands apart, at the top right of the screen (SUPPORT)
+  const nav: {href: string; label: string; glass?: boolean; phone?: boolean}[] = [
     {href: '/about/', label: 'About'},
     {href: '/issues/', label: 'Issues'},
     {href: '/contributors/', label: 'Contributors'},
     {href: '/events/', label: 'What’s On'}, // the news and events (Marco, 5 Dec)
-    {href: '/search/', label: 'Search', glass: true}
+    {href: '/search/', label: 'Search', glass: true},
+    {href: '/support/', label: 'Support', phone: true}
   ];
   const isActive = (href: string) => page.url.pathname.startsWith(href);
 
@@ -323,6 +330,7 @@
           class:active={isActive(item.href) && !(item.glass && closes)}
           class:is-hidden={small}
           class:glass={item.glass}
+          class:phone={item.phone}
           class:closes={item.glass && closes}
           style:--i={i}
         >
@@ -379,6 +387,12 @@
 
   <ToneDot />
   <ContrastDot />
+
+  <!-- From Narrow up: the way to Support, at the top right — not on the
+       Support page (on Phone it is in the menu) -->
+  <span class="support hover" class:away={isActive('/support/')} inert={isActive('/support/')}>
+    <a href="/support/">Support</a>
+  </span>
 </div>
 
 <!-- A tool for building the site: only while it is run locally (npm run dev) -->
@@ -518,6 +532,42 @@
   nav .legal,
   nav .cross {
     display: none;
+  }
+  @media (min-width: 768px) {
+    nav .phone {
+      display: none;
+    }
+  }
+
+  /* ---------- SUPPORT: at the top right (Narrow and up) ----------
+     A word as the menu's (its type; quiet → full ink under the pointer:
+     .hover), on their line, its right edge one column in from the right
+     edge of the screen — as the tone dot at the bottom right. Above the
+     band and the page. Not on the Support page itself (Marco): there it
+     fades out at once, and leaving it, it fades back in once the band
+     has moved (as FADE). On Phone it is a word of the menu instead */
+  .support {
+    position: absolute;
+    z-index: 2;
+    top: calc(5 * var(--u));
+    right: var(--col);
+    font: var(--type-ui);
+    white-space: nowrap;
+    transition:
+      --lit var(--hover),
+      opacity var(--fade-time) ease var(--move-time);
+  }
+  .support.away {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      --lit var(--hover),
+      opacity var(--fade-out-time) ease 0s;
+  }
+  @media (max-width: 767px) {
+    .support {
+      display: none;
+    }
   }
   /* Search: on the band, a lens in place of the word (drawn, stroke
      1.25, as the other icons), on the menu's line but against the
