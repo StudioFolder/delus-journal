@@ -15,7 +15,7 @@ import {writeFileSync} from 'node:fs';
 
 const PROJECT = '485esptu';
 const DATASET = 'production';
-const TYPES = ['issue', 'person', 'post', 'about', 'imprint', 'privacy', 'siteSettings'];
+const TYPES = ['issue', 'person', 'post', 'about', 'support', 'imprint', 'privacy', 'siteSettings'];
 const query = `{
   "docs": *[_type in ${JSON.stringify(TYPES)} && !(_id in path("drafts.**"))] | order(_id),
   "images": *[_type == "sanity.imageAsset"] | order(_id) {_id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "alpha": metadata.hasAlpha},

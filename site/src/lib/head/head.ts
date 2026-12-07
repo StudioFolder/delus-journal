@@ -22,6 +22,7 @@ export const sections: Record<string, string> = {
   '/contributors': 'Contributors',
   '/events': 'What’s On',
   '/search': 'Search',
+  '/support': 'Support',
   '/(legal)/imprint': 'Imprint',
   '/(legal)/privacy': 'Privacy'
 };

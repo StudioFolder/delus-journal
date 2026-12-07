@@ -1,0 +1,234 @@
+<!--
+  ONE FIELD of the Support form: its name in small capitals, quiet, over
+  a line of text (--type-text) on a thin quiet line — as the newsletter's
+  field. Typing in it, the name and the line are in full ink; under the
+  pointer the line takes half the ink. Everything fades (--hover).
+
+  A problem with what is typed (`message`) is said under the line, in the
+  menu's type, in the space before the next row (nothing moves), and the
+  line turns to full ink.
+  It is said only when it helps, never while typing:
+  - leaving a field with something wrong in it (an address without @);
+  - when the form is sent (`submits` counts the tries): every field
+    still empty or wrong;
+  and it goes as soon as what is typed is right.
+
+  `suffix`: a word after what is typed (CHF after an amount), which
+  follows the text as it grows. `filter`: what may be typed (digits).
+  The whole line is the field: a click anywhere on it puts the caret in.
+
+  Its width in the form's six tracks (SupportForm.svelte): `size` whole,
+  half or third; `start` begins a line. Thirds stand three a line where
+  they fit (the form at least 540px wide), else two; on a form narrower
+  than 400px (Phone) every field takes the whole line.
+-->
+<script lang="ts">
+  import {untrack} from 'svelte';
+  import type {HTMLInputAttributes} from 'svelte/elements';
+
+  // (the input's own `size` is set here: see .sized below)
+  type Props = Omit<HTMLInputAttributes, 'value' | 'size'> & {
+    label: string;
+    value: string;
+    message?: string;
+    submits?: number;
+    suffix?: string;
+    filter?: (value: string) => string;
+    size?: 'whole' | 'half' | 'third';
+    start?: boolean; // begins a line
+  };
+  let {
+    label,
+    value = $bindable(),
+    message = '',
+    submits = 0,
+    suffix,
+    filter,
+    size = 'half',
+    start = false,
+    ...input
+  }: Props = $props();
+  const id = $props.id();
+
+  let flagged = $state(false); // the problem is said
+  let said = $state(''); // what was said last: stays while its row closes
+
+  const flag = () => {
+    flagged = !!message;
+    if (flagged) said = message;
+  };
+  // Sent: say what is wrong
+  let tries = untrack(() => submits);
+  $effect(() => {
+    if (submits === tries) return;
+    tries = submits;
+    untrack(flag);
+  });
+  // Typing: the problem said goes once it is solved — or has changed
+  // (it will be said again on leaving, if still there)
+  function typed() {
+    if (filter) {
+      const kept = filter(value);
+      if (kept !== value) value = kept;
+    }
+    if (flagged && message !== said) flagged = false;
+  }
+  // Leaving: what is wrong with what was typed (not a field left empty)
+  const left = () => value.trim() && flag();
+</script>
+
+<div class="field {size}" class:start class:wrong={flagged}>
+  <label class="label name" for={id}>{label}</label>
+  <label class="line" for={id}>
+    <span class="input" class:sized={suffix}>
+      {#if suffix}<span class="ghost" aria-hidden="true">{value}</span>{/if}
+      <input
+        {id}
+        bind:value
+        oninput={typed}
+        onblur={left}
+        aria-invalid={flagged}
+        aria-describedby={flagged ? `${id}-said` : undefined}
+        size={suffix ? 1 : undefined}
+        {...input}
+      />
+    </span>
+    {#if suffix}<span class="suffix" aria-hidden="true">{suffix}</span>{/if}
+  </label>
+  <div class="said" class:open={flagged}>
+    <p id="{id}-said"><span>{said}</span></p>
+  </div>
+</div>
+
+<style>
+  /* (its rows keep their height when a field beside it is taller — its
+     problem said: the lines of a row stay level) */
+  .field {
+    position: relative;
+    display: grid;
+    align-content: start;
+    min-width: 0;
+  }
+  .whole {
+    grid-column: 1 / -1;
+  }
+  /* (the span on the end: a field that begins a line sets the start) */
+  .half {
+    grid-column-end: span 3;
+  }
+  .third {
+    grid-column-end: span 2;
+  }
+  .start {
+    grid-column-start: 1;
+  }
+  @container (max-width: 539px) {
+    .third {
+      grid-column-end: span 3;
+    }
+  }
+  @container (max-width: 399px) {
+    .field {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* The name: quiet, full ink while typing */
+  .name {
+    margin-bottom: var(--u);
+    color: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
+    transition: --lit var(--hover);
+  }
+  .field:focus-within .name {
+    --lit: 1;
+  }
+
+  /* The line: half the ink under the pointer, full ink while typing or
+     when something is wrong */
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--u);
+    padding-bottom: var(--u);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
+    cursor: text;
+    transition: --lit var(--hover);
+  }
+  .field:hover .line {
+    --lit: 0.5;
+  }
+  .field:focus-within .line,
+  .field.wrong .line {
+    --lit: 1;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: var(--type-text);
+    color: var(--ink);
+    caret-color: var(--ink);
+    outline: none;
+    appearance: none;
+  }
+  /* The browser's own colours for what it fills in itself (a saved
+     address): none — the text in ink, on the page's ground */
+  input:autofill,
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 100px var(--bg) inset;
+    transition: background-color 1000000s;
+  }
+
+  /* With a word after it: the field as wide as what is typed (the ghost,
+     the same text, unseen, gives the width; the input itself is made one
+     character wide, size=1, so that its own width doesn't count), the
+     word right after */
+  .sized {
+    flex: none;
+  }
+  .ghost,
+  .sized input {
+    grid-area: 1 / 1;
+    font: var(--type-text);
+  }
+  .ghost {
+    visibility: hidden;
+    white-space: pre;
+    min-width: 1ch; /* room for the caret, empty */
+  }
+  .suffix {
+    flex: 1;
+    font: var(--type-text);
+    color: var(--ink-quiet);
+  }
+
+  /* What is wrong: under the line, in the space between rows — it moves
+     nothing (Marco, 7 Dec): it fades in and out where it is */
+  .said {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--hover);
+  }
+  .said.open {
+    opacity: 1;
+  }
+  .said span {
+    display: block;
+    padding-top: var(--u);
+    font: var(--type-ui);
+  }
+</style>

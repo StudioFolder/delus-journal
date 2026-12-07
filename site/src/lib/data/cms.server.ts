@@ -299,6 +299,7 @@ const legalOf = (d: Doc | undefined, slug: string): LegalPage | undefined =>
 
 const settings = one('siteSettings');
 const about = one('about');
+const support = one('support');
 
 // Everything, or nothing when the CMS has never been reached
 export const cms = issueDocs.length
@@ -325,6 +326,24 @@ export const cms = issueDocs.length
         )
       },
       legal: [legalOf(one('imprint'), 'imprint'), legalOf(one('privacy'), 'privacy')].filter(Boolean) as LegalPage[],
+      // Support: its texts in blocks (a short text too: its paragraphs
+      // stay paragraphs), the sponsorship's tiers
+      support: support && {
+        text: newsText(support.text),
+        donation: {
+          title: (support.donation?.title ?? '') as string,
+          text: newsText(support.donation?.text),
+          amounts: (support.donation?.amounts ?? []) as number[]
+        },
+        sponsorship: {
+          title: (support.sponsorship?.title ?? '') as string,
+          text: newsText(support.sponsorship?.text),
+          tiers: (support.sponsorship?.tiers ?? []).map((t: Doc) => ({label: (t.label ?? '') as string, amount: (t.amount ?? 0) as number}))
+        },
+        currency: (support.currency ?? 'CHF') as string,
+        note: simple(support.note) ?? '',
+        thanks: newsText(support.thanks)
+      },
       home: {
         statement: (settings?.statement ?? '') as string,
         highlights: (settings?.highlights ?? []).map(highlightOf).filter(Boolean) as Highlight[]

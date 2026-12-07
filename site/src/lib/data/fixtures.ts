@@ -619,6 +619,45 @@ const localAbout = {
 };
 export const about = cms?.about ?? localAbout;
 
+// Support: the page's text, then two forms — a donation (amounts to
+// choose from, or another) and a sponsorship (one of the tiers) — the
+// note by their button, and the text shown once a form is sent. The
+// longer texts in blocks, as a news text. As loaded into the CMS on 7 Dec
+// (the sponsorship's text and tiers from About).
+export type Support = {
+  text: NewsBlock[];
+  donation: {title: string; text: NewsBlock[]; amounts: number[]};
+  sponsorship: {title: string; text: NewsBlock[]; tiers: {label: string; amount: number}[]};
+  currency: string;
+  note: string | Inline[];
+  thanks: NewsBlock[];
+};
+const localSupport: Support = {
+  text: [
+    'Your support contributes to the continued development and publication of DELUS and helps sustain a space for critical perspectives on architecture, landscape and urban topics. We are proud to make each issue of DELUS openly accessible one year after its publication, making the journal available to a broader readership.'
+  ],
+  donation: {
+    title: 'Make a Donation',
+    text: ['Individuals who wish to support DELUS are invited to make a one-time contribution of any amount.'],
+    amounts: [5, 10, 25, 50]
+  },
+  sponsorship: {
+    title: 'Become a Sponsor',
+    text: [
+      'In order to foster a closer relationship with landscape architectural practitioners, the magazine has established a sponsorship program with landscape offices.',
+      'A sponsorship is a way to gain more visibility among students of the Landscape Architecture Master Programme and the Department of Architecture at ETH Zurich and its broader network. Sponsors are mentioned by name on the back of the upcoming issue and receive 2 copies of the issue after the publication, or 4 copies for offices with more than 10 employees. We offer two sponsorship tiers:'
+    ],
+    tiers: [
+      {label: 'Offices with less than 10 employees', amount: 500},
+      {label: 'Offices with more than 10 employees', amount: 1000}
+    ]
+  },
+  currency: 'CHF',
+  note: 'An invoice with payment details will be sent by email.',
+  thanks: ['Thank you for your support. We have received your request and will send you an invoice.']
+};
+export const support: Support = cms?.support ?? localSupport;
+
 // Imprint and Privacy: reached from the footer (the tagline gives way to
 // their links under the pointer). Drafts: what is in [brackets] is still
 // to be confirmed or filled in. `body` is shaped as Sanity's rich text: a

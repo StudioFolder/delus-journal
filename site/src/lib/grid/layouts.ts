@@ -61,7 +61,7 @@ export const layouts: Record<string, Layout> = {
   // Imprint and Privacy (from the footer): laid out as News
   '/(legal)/imprint': {band: m},
   '/(legal)/privacy': {band: m},
-  '/donate': {band: m},
+  '/support': {band: m},
   '/shop': {band: m}
 };
 
