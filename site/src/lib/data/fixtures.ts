@@ -660,9 +660,9 @@ const localSupport: Support = {
     title: 'Current Sponsors',
     list: [
       {name: 'Philip Ursprung', affiliation: 'Chair of History of Art and Architecture'},
-      {name: 'Tom Avermate', affiliation: 'Chair of the History and Theory of Urban Design'},
+      {name: 'Tom Avermaete', affiliation: 'Chair of the History and Theory of Urban Design'},
       {name: 'Aisling O’Carroll', affiliation: 'Chair of Landscape Architecture and Geohistorical Practice'},
-      {name: 'Milica Topalovic', affiliation: 'Chair of Architecture and Territorial Planning'},
+      {name: 'Milica Topalović', affiliation: 'Chair of Architecture and Territorial Planning'},
       {name: 'Martina Voser', affiliation: 'Chair of Landscape Architecture'},
       {name: 'Matthias Krebs, Stephan Herde', affiliation: 'Krebs & Herde'},
       {name: 'Lucius und Annemarie Burckhardt Stiftung', sortAs: 'Burckhardt'},

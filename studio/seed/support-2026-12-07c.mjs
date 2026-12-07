@@ -20,9 +20,9 @@ if (support.sponsors?.list?.length) {
 // The names first, then the affiliation (Marco, 7 Dec)
 const list = [
   ['Philip Ursprung', 'Chair of History of Art and Architecture'],
-  ['Tom Avermate', 'Chair of the History and Theory of Urban Design'],
+  ['Tom Avermaete', 'Chair of the History and Theory of Urban Design'],
   ['Aisling O’Carroll', 'Chair of Landscape Architecture and Geohistorical Practice'],
-  ['Milica Topalovic', 'Chair of Architecture and Territorial Planning'],
+  ['Milica Topalović', 'Chair of Architecture and Territorial Planning'],
   ['Martina Voser', 'Chair of Landscape Architecture'],
   ['Matthias Krebs, Stephan Herde', 'Krebs & Herde'],
   ['Lucius und Annemarie Burckhardt Stiftung'],
