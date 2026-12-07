@@ -1,7 +1,7 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
-import {schemaTypes, singletonTypes} from './schemaTypes'
+import {formOnlyTypes, schemaTypes, singletonTypes} from './schemaTypes'
 import {structure} from './structure'
 
 export default defineConfig({
@@ -15,15 +15,19 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    // Singletons can't be created from the "new document" menu
-    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+    // Singletons and Support requests can't be created from the "new document" menu
+    templates: (templates) =>
+      templates.filter(({schemaType}) => !singletonTypes.has(schemaType) && !formOnlyTypes.has(schemaType)),
   },
 
   document: {
     // Singletons can't be duplicated or deleted
+    // Support requests can be deleted, not duplicated (a copy's ID would have no dot)
     actions: (actions, {schemaType}) =>
       singletonTypes.has(schemaType)
         ? actions.filter(({action}) => action && ['publish', 'discardChanges', 'restore'].includes(action))
-        : actions,
+        : formOnlyTypes.has(schemaType)
+          ? actions.filter(({action}) => action && ['delete', 'restore'].includes(action))
+          : actions,
   },
 })
