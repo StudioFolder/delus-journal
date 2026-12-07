@@ -4,9 +4,9 @@ import {contribution} from './objects/contribution'
 import {issue} from './documents/issue'
 import {person} from './documents/person'
 import {post} from './documents/post'
-import {about, donate, shop, imprint, privacy, siteSettings} from './singletons/pages'
+import {about, support, shop, imprint, privacy, siteSettings} from './singletons/pages'
 
-export const singletonTypes = new Set(['about', 'donate', 'shop', 'imprint', 'privacy', 'siteSettings'])
+export const singletonTypes = new Set(['about', 'support', 'shop', 'imprint', 'privacy', 'siteSettings'])
 
 export const schemaTypes = [
   figure,
@@ -19,7 +19,7 @@ export const schemaTypes = [
   person,
   post,
   about,
-  donate,
+  support,
   shop,
   imprint,
   privacy,

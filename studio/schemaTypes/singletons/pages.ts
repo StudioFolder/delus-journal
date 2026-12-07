@@ -27,15 +27,81 @@ export const about = defineType({
   preview: {prepare: () => ({title: 'About'})},
 })
 
-export const donate = defineType({
-  name: 'donate',
-  title: 'Donate',
+// Support: the page that asks readers to support DELUS. Its text, then two
+// forms — a donation (any amount) and a sponsorship (fixed tiers) — and the
+// text shown once a form is sent. What people send is kept apart, as
+// Support requests.
+export const support = defineType({
+  name: 'support',
+  title: 'Support',
   type: 'document',
   fields: [
-    defineField({name: 'text', title: 'Text', type: 'richText'}),
-    defineField({name: 'link', title: 'Donation link', type: 'url'}),
+    defineField({name: 'text', title: 'Text', type: 'richText', description: 'Opens the page, above the two forms.'}),
+    defineField({
+      name: 'donation',
+      title: 'Donation',
+      type: 'object',
+      fields: [
+        defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'Make a Donation'}),
+        defineField({name: 'text', title: 'Text', type: 'simpleText'}),
+      ],
+    }),
+    defineField({
+      name: 'sponsorship',
+      title: 'Sponsorship',
+      type: 'object',
+      fields: [
+        defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'Become a Sponsor'}),
+        defineField({name: 'text', title: 'Text', type: 'simpleText'}),
+        defineField({
+          name: 'tiers',
+          title: 'Tiers',
+          type: 'array',
+          description: 'The amounts a sponsor chooses from, in this order.',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'tier',
+              fields: [
+                defineField({
+                  name: 'label',
+                  title: 'For',
+                  type: 'string',
+                  description: 'e.g. Offices with less than 10 employees',
+                  validation: (r) => r.required(),
+                }),
+                defineField({
+                  name: 'amount',
+                  title: 'Amount',
+                  type: 'number',
+                  validation: (r) => r.required().integer().positive(),
+                }),
+              ],
+              preview: {
+                select: {title: 'label', amount: 'amount'},
+                prepare: ({title, amount}) => ({title, subtitle: amount === undefined ? '' : String(amount)}),
+              },
+            }),
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'currency',
+      title: 'Currency',
+      type: 'string',
+      initialValue: 'CHF',
+      description: 'Of every amount on the page.',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'thanks',
+      title: 'Thank-you text',
+      type: 'simpleText',
+      description: 'Shown in place of the form once it is sent.',
+    }),
   ],
-  preview: {prepare: () => ({title: 'Donate'})},
+  preview: {prepare: () => ({title: 'Support'})},
 })
 
 export const shop = defineType({

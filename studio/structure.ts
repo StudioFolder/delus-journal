@@ -12,7 +12,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem('person').title('People'),
       S.divider(),
       singleton(S, 'about', 'About'),
-      singleton(S, 'donate', 'Donate'),
+      singleton(S, 'support', 'Support'),
       singleton(S, 'shop', 'Shop'),
       S.divider(),
       singleton(S, 'imprint', 'Imprint'),
