@@ -298,6 +298,34 @@
     color: var(--ink-quiet);
   }
 
+  /* Narrow: as the footer there, on two lines (DELUS, the tagline under
+     it, Marco 7 Dec) — the button's word on the line of DELUS, the note
+     under it from the tagline's first line: the bar as tall as the
+     footer (--foot) above its 5 units, the note in the room left under
+     the button. (The pill reaches its unit and line below the word, a
+     unit being the footer's gap: so the note comes up by that line,
+     -1px.) A note longer than the tagline ends on the footer's line,
+     the button going up with it. The form keeps room for the taller
+     line after its last field */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .bar {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      padding-bottom: calc(5 * var(--u));
+      /* its 4 units of fade, the pill's unit and line above the word, the
+         footer, its 5 units */
+      min-height: calc(10 * var(--u) + 1px + var(--foot, 2 * var(--u)));
+    }
+    .note {
+      margin-top: -1px;
+    }
+    .column {
+      padding-bottom: calc(20 * var(--u));
+    }
+  }
+
   @media (max-width: 767px) {
     .bar {
       display: none;
