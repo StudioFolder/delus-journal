@@ -8,12 +8,18 @@
 // "auto-trailing-slash" serves /about/ and sends /about there. An address
 // that doesn't exist gets the site's own 404 page (404.html, written by
 // adapter-static). The noindex rule for the workers.dev addresses is in
-// site/static/_headers. (The Support form's function comes later: `main`.)
+// site/static/_headers.
+// The code (main: worker/index.ts) runs first only for /api/* — the
+// Support form's requests — and for addresses with no file (handed back
+// to the files: the 404 page). Its secrets: see worker/index.ts.
 {
   "name": "delus-journal",
   "compatibility_date": "2026-12-07",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./site/build",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }
