@@ -1,25 +1,29 @@
 <!--
   THE NOTE BY THE BUTTON (the CMS: what follows, the invoice) — or, in its
-  place, why the form is still there: the sending failed (FAILED, in ink).
-  One in the other's place, fading; nothing moves: both are always there,
-  in one cell, as tall as the taller (the message on the note's last line,
-  where the button's word stands). For a screen reader the message is
+  place, while the form is being sent, "Sending…" (as quiet as the note),
+  or, if the sending failed, why the form is still there (FAILED, in ink).
+  One in the other's place, fading; nothing moves: all three are always
+  there, in one cell, as tall as the tallest (each on the note's last line,
+  where the button's word stands). For a screen reader what is said is
   read out when it comes (`unseen`). Used twice, as the button: on the
   footer's line (the page) and, on Phone, after the fields.
 -->
 <script lang="ts">
   import Inlines from '#lib/article/Inlines.svelte';
   import type {Inline} from '#lib/data/fixtures.ts';
-  import {FAILED, status} from './request.svelte.ts';
+  import {FAILED, SENDING, status} from './request.svelte.ts';
 
   let {note}: {note: string | Inline[]} = $props();
 </script>
 
 <span class="swap">
   <span class="failed" class:away={!status.failed} aria-hidden="true">{FAILED}</span>
-  <span class:away={status.failed} aria-hidden={status.failed}><Inlines parts={note} /></span>
+  <span class:away={!status.sending} aria-hidden="true">{SENDING}</span>
+  <span class:away={status.failed || status.sending} aria-hidden={status.failed || status.sending}
+    ><Inlines parts={note} /></span
+  >
 </span>
-<span class="unseen" role="status">{status.failed ? FAILED : ''}</span>
+<span class="unseen" role="status">{status.sending ? SENDING : status.failed ? FAILED : ''}</span>
 
 <style>
   /* (the note last: the line's baseline is its last line's) */

@@ -38,7 +38,7 @@
   import Send from '#lib/support/Send.svelte';
   import {clear, draft, type Kind} from '#lib/support/draft.svelte.ts';
   import Note from '#lib/support/Note.svelte';
-  import {status} from '#lib/support/request.svelte.ts';
+  import {reset, status} from '#lib/support/request.svelte.ts';
   import {place} from '#lib/support/turnstile.ts';
 
   let {data} = $props();
@@ -69,6 +69,7 @@
   let complete = $state(false); // everything filled in
 
   onMount(() => {
+    reset();
     const at = tabs.find((t) => location.hash === HASH[t]);
     if (!at) return;
     tab = shown = at;
@@ -77,7 +78,7 @@
 
   function choose(to: Tab) {
     sent = false;
-    status.failed = false;
+    reset();
     tab = to;
     if (to !== 'sponsors') draft.kind = to;
     replaceState(HASH[to], page.state);
