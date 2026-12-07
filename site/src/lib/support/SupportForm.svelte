@@ -35,8 +35,14 @@
   fields. The button is quiet until everything is filled in (`complete`),
   then in ink.
 
-  NOTHING IS SENT YET: the request will be kept in the CMS (Support
-  requests) — the next step. For now `onsent` only shows the thanks.
+  SENDING (request.svelte.ts): to the site's Worker, which checks it again
+  and keeps it in the Studio (Support requests); Cloudflare's Turnstile,
+  invisible, says a person sent it (its script loaded at the first focus
+  in the form: turnstile.ts). While sending, the button is quiet; once
+  kept, `onsent` (the page shows the thanks); if it fails, a short
+  message in the note's place (Note.svelte) and the form as it was. A
+  field no one sees (`website`, out of sight and out of the tab order):
+  only bots fill it in.
 -->
 <script lang="ts">
   import Field from './Field.svelte';
@@ -45,7 +51,10 @@
   import Inlines from '#lib/article/Inlines.svelte';
   import type {Inline} from '#lib/data/fixtures.ts';
   import Send from './Send.svelte';
+  import Note from './Note.svelte';
   import {draft, FORM_ID, type Kind} from './draft.svelte.ts';
+  import {deliver, status} from './request.svelte.ts';
+  import {start} from './turnstile.ts';
   import {still} from '#lib/motion/still.ts';
 
   type Props = {
@@ -63,6 +72,7 @@
   let other = $state<HTMLInputElement>(); // the amount typed
   let typing = $state(false); // the caret in it
   let submits = $state(0);
+  let website = $state(''); // (the bots' field)
 
   type Group = 'amount' | 'tier';
   type Name =
@@ -151,8 +161,9 @@
     return form.querySelector<HTMLElement>(`[name="${name}"]`);
   }
 
-  function send(event: SubmitEvent) {
+  async function send(event: SubmitEvent) {
     event.preventDefault();
+    if (status.sending) return;
     draft.email = draft.email.trim().toLowerCase(); // (as on leaving its field)
     submits++;
     for (const group of ['amount', 'tier'] as const) {
@@ -165,7 +176,26 @@
       if (el) show(el);
       return;
     }
-    onsent();
+    const sponsor = kind === 'sponsorship';
+    const tier = sponsor && draft.tier !== null ? tiers[draft.tier] : undefined;
+    const sent = await deliver({
+      kind,
+      amount: sponsor ? undefined : draft.choice === 'other' ? Number(draft.other) : (draft.choice ?? undefined),
+      tier: tier && {label: tier.label, amount: tier.amount},
+      organisation: sponsor ? draft.office : '',
+      vat: sponsor ? draft.vat : '',
+      name: draft.name,
+      surname: draft.surname,
+      email: draft.email,
+      address: draft.address,
+      postcode: draft.postcode,
+      city: draft.city,
+      country: draft.country,
+      region: region ? draft.region : '',
+      message: draft.message,
+      website
+    });
+    if (sent) onsent();
   }
 
   // Enter: sends once all is filled in; else to the next field — or
@@ -194,7 +224,9 @@
 
 <!-- (Enter is caught here for all the fields: the keys come from them) -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<form id={FORM_ID} bind:this={form} novalidate onsubmit={send} onkeydown={enter}>
+<form id={FORM_ID} bind:this={form} novalidate onsubmit={send} onkeydown={enter} onfocusin={() => start().catch(() => {})}>
+  <!-- (for bots only: out of sight, out of the tab order) -->
+  <input class="trap" name="extra" tabindex="-1" autocomplete="off" aria-hidden="true" bind:value={website} />
   <div class="fields">
     {#if kind === 'donation'}
       <fieldset class="group first" class:wrong={open.amount} aria-describedby={open.amount ? 'amount-said' : undefined}>
@@ -414,12 +446,21 @@
 
   <!-- Phone only: on the other screens, on the footer's line (the page) -->
   <div class="send">
-    <Send ready={complete} />
-    <p class="note"><Inlines parts={note} /></p>
+    <Send ready={complete} busy={status.sending} />
+    <p class="note"><Note {note} /></p>
   </div>
 </form>
 
 <style>
+  /* The bots' field: out of sight */
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
   /* Six tracks, a column apart (Marco, 7 Dec): a half is three tracks, a
      third two — two halves or three thirds have the same space between
      them. 5 units between rows (--row): what is wrong with a field is

@@ -37,6 +37,9 @@
   import SupportForm from '#lib/support/SupportForm.svelte';
   import Send from '#lib/support/Send.svelte';
   import {clear, draft, type Kind} from '#lib/support/draft.svelte.ts';
+  import Note from '#lib/support/Note.svelte';
+  import {status} from '#lib/support/request.svelte.ts';
+  import {place} from '#lib/support/turnstile.ts';
 
   let {data} = $props();
   const support = $derived(data.support);
@@ -74,6 +77,7 @@
 
   function choose(to: Tab) {
     sent = false;
+    status.failed = false;
     tab = to;
     if (to !== 'sponsors') draft.kind = to;
     replaceState(HASH[to], page.state);
@@ -181,10 +185,13 @@
     style:--text-cols={TEXT_COLUMNS}
     out:leave|global
   >
-    <Send ready={complete} outside />
-    <p class="note"><Inlines parts={support.note} /></p>
+    <Send ready={complete} outside busy={status.sending} />
+    <p class="note"><Note note={support.note} /></p>
   </div>
 </Panel>
+
+<!-- Turnstile's widget (invisible: nothing shows), once the form is used -->
+<div class="turnstile" use:place></div>
 
 <style>
   .intro {
@@ -296,6 +303,9 @@
   .note {
     margin: 0;
     color: var(--ink-quiet);
+  }
+  .turnstile {
+    position: absolute;
   }
 
   /* Narrow: as the footer there, on two lines (DELUS, the tagline under
