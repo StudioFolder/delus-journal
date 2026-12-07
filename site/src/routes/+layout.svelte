@@ -11,8 +11,9 @@
   menu button on its right (two lines, turning into a cross) opens the
   menu: the menu lies under the page, on the band's colour, and the page
   (a layer with its own background) slides down to half the screen to
-  show it; the menu, then the tagline and the tone dot at its bottom,
-  cascade in. Only the page moves, as one piece (a transform).
+  show it — further where the menu needs more room (a short screen:
+  --menu-end); the menu, then the tagline and the tone dot at its
+  bottom, cascade in. Only the page moves, as one piece (a transform).
   Where the page scrolls the window (FLOW, in the styles) it stays
   meanwhile where it was scrolled to.
 
@@ -194,6 +195,9 @@
   // The footer's height: one line, but two or three on Narrow screens
   // (--foot; the band's content keeps clear of it: --foot-room)
   let footHeight = $state(0);
+  // Phone: the menu's height, its items from About to Privacy (--menu:
+  // how far the page must go down to show it all, --menu-end)
+  let menuHeight = $state(0);
   // A menu left open closes when the screen changes kind (Phone, Narrow, wider)
   onMount(() => {
     const kinds = ['(max-width: 767px)', '(max-width: 1199px)'].map((q) => matchMedia(q));
@@ -297,6 +301,7 @@
   style:--items={nav.length + legal.length}
   style:--held="{held}px"
   style:--foot={footHeight ? `${footHeight}px` : undefined}
+  style:--menu={menuHeight ? `${menuHeight}px` : undefined}
 >
   <Panel area="band" inset class="band-bg">
     <!-- Phone and Narrow screens only (on Narrow, not on the Small band) -->
@@ -323,7 +328,7 @@
       {/if}
     {/key}
 
-    <nav>
+    <nav bind:clientHeight={menuHeight}>
       {#each nav as item, i}
         <span
           class="item hover fade"
@@ -895,6 +900,11 @@
        line, then --pad: as DELUS in the header) */
     .stage {
       --sheet: var(--header);
+      /* The open menu's end, from the top of the screen: its items (from
+         2 units under the header), one empty line (as before Imprint),
+         the tagline's line, --pad. The page's edge goes down to half the
+         screen, or to here where that is lower (a short screen) */
+      --menu-end: calc(var(--header) + 8 * var(--u) + var(--menu, 0px) + var(--pad));
     }
     .stage.has-section {
       --sheet: calc(var(--header) + 2 * var(--u) + var(--pad));
@@ -952,7 +962,8 @@
       transition-delay: 0s;
     }
     .stage.menu-open .page {
-      transform: translateY(calc(50% - var(--sheet))); /* the sheet's edge halfway down the screen */
+      /* the sheet's edge halfway down the screen, or lower: --menu-end */
+      transform: translateY(calc(max(50%, var(--menu-end)) - var(--sheet)));
     }
     /* The content runs above the sheet's edge, under the band: pushed
        down, the page is cut at its edge (a clip, not a cover: on iOS the
@@ -1047,11 +1058,11 @@
     footer .line {
       position: fixed;
       left: var(--pad);
-      bottom: calc(50% + var(--pad));
+      bottom: calc(min(50%, 100% - var(--menu-end)) + var(--pad));
       --i: var(--items);
     }
     .stage :global(.tone-dot) {
-      bottom: calc(50% + var(--pad) + var(--u) - var(--dot-hit) / 2);
+      bottom: calc(min(50%, 100% - var(--menu-end)) + var(--pad) + var(--u) - var(--dot-hit) / 2);
       transition: opacity var(--fade-time) ease
         calc(var(--move-time) + var(--items) * var(--cascade-step));
     }
@@ -1167,10 +1178,10 @@
       --away: 1;
     }
     /* The menu open: the page is pushed down by half the screen (not
-       half its own length), and stays where it was scrolled (`hold`,
+       half its own length; or to --menu-end), and stays where it was scrolled (`hold`,
        above) */
     .stage.flows.menu-open .page {
-      transform: translateY(calc(50dvh - var(--sheet)));
+      transform: translateY(calc(max(50dvh, var(--menu-end)) - var(--sheet)));
     }
   }
 </style>
