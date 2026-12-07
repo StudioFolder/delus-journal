@@ -1,24 +1,28 @@
 <!--
   SUPPORT — the Medium band, as About. On the band, under the menu: the
-  page's text, then the two forms to choose from, one under the other
-  (small capitals, quiet → full ink, the one chosen lit): Make a
-  Donation, Become a Sponsor. To the right of the band, as
+  page's text, then the two forms to choose from, as the entries of an
+  issue's contents (a title, who it is for under it; quiet → full ink,
+  the one chosen lit): Make a Donation (For individuals), Become a
+  Sponsor (For organisations). To the right of the band, as
   a legal text (same place, width and spacing): the form chosen — its
   title, its text, its fields (lib/support/SupportForm.svelte). Choosing
   the other one, what is there fades out, changes, fades in; the name,
   email and address typed stay (lib/support/draft.svelte.ts). Once sent,
-  the thank-you text in the form's place.
+  the thank-you text in the form's place. The third entry, under them:
+  the list of current sponsors (the CMS; names first, then their
+  affiliation, quiet), there only when it has anyone in it.
 
-  ON THE FOOTER'S LINE, under the form: the button that sends it
-  (Confirm, quiet until everything is filled in) and, two columns on,
+  ON THE FOOTER'S LINE, under a form: the button that sends it
+  (Confirm, quiet until everything is filled in) and, two columns after it,
   the note on what follows — the invoice (the CMS) — as DELUS and the
   tagline in the footer. The form scrolls under them, fading out above
-  their line. Not once the form is sent.
+  their line. Not once the form is sent, nor by the sponsors' list.
 
   The address follows the form chosen (/support/#sponsor), so a link can
   lead straight to either.
 
-  PHONE — one column under the header: the text, the two words, the form.
+  PHONE — one column under the header: the text, the three entries, the
+  form.
 -->
 <script lang="ts">
   import {onMount, untrack} from 'svelte';
@@ -31,20 +35,29 @@
   import Blocks from '#lib/type/Blocks.svelte';
   import Inlines from '#lib/article/Inlines.svelte';
   import SupportForm from '#lib/support/SupportForm.svelte';
-  import {clear, draft, FORM_ID, SEND, type Kind} from '#lib/support/draft.svelte.ts';
+  import Send from '#lib/support/Send.svelte';
+  import {clear, draft, type Kind} from '#lib/support/draft.svelte.ts';
 
   let {data} = $props();
   const support = $derived(data.support);
 
-  const kinds: Kind[] = ['donation', 'sponsorship'];
-  const HASH: Record<Kind, string> = {donation: '#donation', sponsorship: '#sponsor'};
+  // The band's entries: the two forms, then the list of current sponsors
+  // (when it has anyone in it)
+  type Tab = Kind | 'sponsors';
+  const tabs = $derived<Tab[]>(
+    support.sponsors.list.length ? ['donation', 'sponsorship', 'sponsors'] : ['donation', 'sponsorship']
+  );
+  const HASH: Record<Tab, string> = {donation: '#donation', sponsorship: '#sponsor', sponsors: '#sponsors'};
+  const titleOf = (tab: Tab) => (tab === 'sponsors' ? support.sponsors.title : support[tab].title);
+  const subtitleOf = (tab: Tab) => (tab === 'sponsors' ? '' : support[tab].subtitle);
+  let tab = $state<Tab>(untrack(() => draft.kind));
 
-  // What is asked for (a form, or the thanks once sent), and what is
-  // written: the change follows a moment later — what is there fades
-  // out, changes, fades in (as an issue's contents and colophon)
+  // What is asked for (a form, the thanks once sent, the sponsors), and
+  // what is written: the change follows a moment later — what is there
+  // fades out, changes, fades in (as an issue's contents and colophon)
   let sent = $state(false);
-  type View = Kind | 'thanks';
-  const view = $derived<View>(sent ? 'thanks' : draft.kind);
+  type View = Tab | 'thanks';
+  const view = $derived<View>(tab === 'sponsors' ? 'sponsors' : sent ? 'thanks' : tab);
   let shown = $state<View>(untrack(() => draft.kind));
   let hidden = $state(false);
   let switched = $state(false); // true once the view has changed
@@ -53,14 +66,17 @@
   let complete = $state(false); // everything filled in
 
   onMount(() => {
-    const kind = kinds.find((k) => location.hash === HASH[k]);
-    if (kind) draft.kind = shown = kind;
+    const at = tabs.find((t) => location.hash === HASH[t]);
+    if (!at) return;
+    tab = shown = at;
+    if (at !== 'sponsors') draft.kind = at;
   });
 
-  function choose(kind: Kind) {
+  function choose(to: Tab) {
     sent = false;
-    draft.kind = kind;
-    replaceState(HASH[kind], page.state);
+    tab = to;
+    if (to !== 'sponsors') draft.kind = to;
+    replaceState(HASH[to], page.state);
   }
 
   $effect(() => {
@@ -88,15 +104,16 @@
 </script>
 
 {#snippet choice(start: number)}
-  <p class="label tags words">
-    {#each kinds as kind, i (kind)}
-      <span class="hover fade" class:active={draft.kind === kind} style:--i={start + i} out:leave|global>
-        <button type="button" aria-pressed={draft.kind === kind} onclick={() => choose(kind)}
-          >{support[kind].title}</button
-        >
-      </span>
+  <ul class="tabs">
+    {#each tabs as t, i (t)}
+      <li class="hover fade" class:active={tab === t} style:--i={start + i} out:leave|global>
+        <button type="button" aria-pressed={tab === t} onclick={() => choose(t)}>
+          <span class="title">{titleOf(t)}</span>
+          {#if subtitleOf(t)}<span class="by"><Inlines parts={subtitleOf(t)} /></span>{/if}
+        </button>
+      </li>
     {/each}
-  </p>
+  </ul>
 {/snippet}
 
 <Panel area="band" inset class="on-band from-top">
@@ -123,6 +140,16 @@
         <div class="blocks" tabindex="-1" bind:this={thanks}>
           <Blocks blocks={support.thanks} />
         </div>
+      {:else if shown === 'sponsors'}
+        <h2 class="display">{support.sponsors.title}</h2>
+        <ul class="sponsors">
+          {#each support.sponsors.list as sponsor, i (i)}
+            <li class="display">
+              <span><Inlines parts={sponsor.name} /></span>
+              {#if sponsor.affiliation}<span class="affiliation"><Inlines parts={sponsor.affiliation} /></span>{/if}
+            </li>
+          {/each}
+        </ul>
       {:else}
         {@const part = support[shown]}
         <h2 class="display">{part.title}</h2>
@@ -148,12 +175,13 @@
 <Panel area="rest" class="send-bar">
   <div
     class="bar fade"
-    class:is-hidden={shown === 'thanks'}
+    class:next={switched}
+    class:is-hidden={view === 'thanks' || view === 'sponsors'}
     style:--i={4}
     style:--text-cols={TEXT_COLUMNS}
     out:leave|global
   >
-    <span class="hover" class:active={complete}><button type="submit" form={FORM_ID}>{SEND}</button></span>
+    <Send ready={complete} outside />
     <p class="note"><Inlines parts={support.note} /></p>
   </div>
 </Panel>
@@ -171,19 +199,27 @@
   .blocks:focus {
     outline: none;
   }
-  /* The words: 2 units under the text (as under an issue's abstract),
-     one under the other, 1 unit apart (as the legal pages' titles) */
-  .words {
-    margin-top: calc(2 * var(--u));
+  /* The three, as an issue's contents (Marco, 7 Dec: further apart, with
+     who each is for): the title in Styrene (--type-band-title), on the
+     next line who it is for, in Louize (--type-text); a line (4 units)
+     between them, two lines (8 units) under the text. Quiet, the one on
+     view in ink; the whole entry is the button */
+  .tabs {
+    margin-top: calc(8 * var(--u));
     display: grid;
     justify-items: start;
-    gap: var(--u);
+    gap: calc(4 * var(--u));
   }
-  .words button {
+  .tabs button {
+    display: grid;
+    text-align: start;
     cursor: pointer;
   }
-  .words > span {
-    white-space: nowrap;
+  .title {
+    font: var(--type-band-title);
+  }
+  .by {
+    font: var(--type-text);
   }
 
   /* As a legal text (LegalText.svelte): one column after the band, its
@@ -202,6 +238,19 @@
     margin: 0;
     font-weight: inherit;
   }
+  /* The sponsors: the names in ink, the affiliation (if any) on the line
+     below, quiet; 2 units between sponsors (as a label over its text) */
+  .sponsors {
+    display: grid;
+    gap: calc(2 * var(--u));
+  }
+  .sponsors li {
+    display: grid;
+  }
+  .affiliation {
+    color: var(--ink-quiet);
+  }
+
   /* The fields: two lines under the text */
   .form {
     margin-top: calc(4 * var(--u));
@@ -223,25 +272,26 @@
     left: 0;
     bottom: 0;
     width: calc((var(--text-cols) + 1) * var(--col));
-    padding: calc(4 * var(--u)) 0 calc(5 * var(--u)) var(--col);
+    padding: calc(4 * var(--u)) 0 calc(4 * var(--u)) var(--col); /* (the pill's unit under the word: the word on the footer's line) */
     display: grid;
-    /* the note two columns after the button's start, as the tagline
-       after DELUS (at least a unit after the button) */
-    grid-template-columns: minmax(calc(2 * var(--col)), max-content) minmax(0, 1fr);
-    align-items: baseline;
+    /* the note two columns after the button (Marco, 7 Dec) */
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(2 * var(--col));
+    /* the word on the note's last line: on the footer's line, however
+       many lines the note takes */
+    align-items: last baseline;
     font: var(--type-ui);
     background: linear-gradient(to bottom, transparent, var(--bg) calc(4 * var(--u)));
   }
-  .bar > * {
+  /* (the line lets the pointer through to the form under it; only what
+     is on it catches it — the button is another component's) */
+  .bar > :global(*) {
     pointer-events: auto;
   }
-  .bar > .hover {
-    padding-right: var(--u);
-  }
-  /* The button in capitals, as DELUS in the footer (Marco, 7 Dec) */
-  .bar button {
-    text-transform: uppercase;
-    cursor: pointer;
+  /* It leaves with the form, at once (back with a form, it comes as the
+     form does: .next) */
+  .bar.is-hidden {
+    transition-delay: 0s;
   }
   .note {
     margin: 0;

@@ -28,8 +28,9 @@ export const about = defineType({
 })
 
 // Support: the page that asks readers to support DELUS. Its text, then two
-// forms — a donation (any amount) and a sponsorship (fixed tiers) — and the
-// text shown once a form is sent. What people send is kept apart, as
+// forms — a donation (amounts to choose from, or another) and a
+// sponsorship (fixed tiers) — the note by their button, the text shown
+// once a form is sent, and the list of current sponsors. What people send is kept apart, as
 // Support requests.
 export const support = defineType({
   name: 'support',
@@ -43,7 +44,21 @@ export const support = defineType({
       type: 'object',
       fields: [
         defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'Make a Donation'}),
+        defineField({
+          name: 'subtitle',
+          title: 'Subtitle',
+          type: 'string',
+          description: 'Under the title, on the band (e.g. For individuals)',
+        }),
         defineField({name: 'text', title: 'Text', type: 'simpleText'}),
+        defineField({
+          name: 'amounts',
+          title: 'Amounts',
+          type: 'array',
+          description: 'The amounts offered, in this order. Anyone can also type another.',
+          of: [defineArrayMember({type: 'number', validation: (r) => r.required().integer().positive()})],
+          initialValue: [5, 10, 25, 50],
+        }),
       ],
     }),
     defineField({
@@ -52,6 +67,12 @@ export const support = defineType({
       type: 'object',
       fields: [
         defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'Become a Sponsor'}),
+        defineField({
+          name: 'subtitle',
+          title: 'Subtitle',
+          type: 'string',
+          description: 'Under the title, on the band (e.g. For organisations)',
+        }),
         defineField({name: 'text', title: 'Text', type: 'simpleText'}),
         defineField({
           name: 'tiers',
@@ -87,12 +108,63 @@ export const support = defineType({
       ],
     }),
     defineField({
+      name: 'sponsors',
+      title: 'Sponsors',
+      type: 'object',
+      description: 'The list of current sponsors: the third item on the band. Added by hand once a sponsorship is paid.',
+      fields: [
+        defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'Current Sponsors'}),
+        defineField({
+          name: 'list',
+          title: 'List',
+          type: 'array',
+          description:
+            'Shown in alphabetical order by surname, whatever the order here. The names first, then the affiliation (if any).',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'sponsor',
+              fields: [
+                defineField({
+                  name: 'name',
+                  title: 'Name',
+                  type: 'string',
+                  description: 'A person, people, or the office when no one is named (e.g. Daniel Rea)',
+                  validation: (r) => r.required(),
+                }),
+                defineField({
+                  name: 'affiliation',
+                  title: 'Affiliation',
+                  type: 'string',
+                  description: 'Optional (e.g. Periscope)',
+                }),
+                defineField({
+                  name: 'sortAs',
+                  title: 'Sort as',
+                  type: 'string',
+                  description:
+                    'Only where the surname is not the last word of the (first) name: e.g. Burckhardt for the Lucius und Annemarie Burckhardt Stiftung',
+                }),
+              ],
+              preview: {select: {title: 'name', subtitle: 'affiliation'}},
+            }),
+          ],
+        }),
+      ],
+    }),
+    defineField({
       name: 'currency',
       title: 'Currency',
       type: 'string',
       initialValue: 'CHF',
       description: 'Of every amount on the page.',
       validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'note',
+      title: 'Note by the button',
+      type: 'simpleText',
+      description: 'One line, beside the button that sends the form: what follows (the invoice, how to pay it).',
     }),
     defineField({
       name: 'thanks',

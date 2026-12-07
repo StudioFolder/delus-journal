@@ -3,17 +3,21 @@
   who gives it:
   - a donation: its amount, chosen in a line among those offered (the
     CMS: 5, 10, 25, 50) or typed in the last place, "Other";
-  - a sponsorship: its tier, then the office's name as it will be printed;
-  - then name, email, invoice address — and for an office its VAT number,
-    if it has one (an EU office needs it on the invoice).
+  - a sponsorship: its tier — its amount, what it is for below — the
+    tiers in a line where they fit;
+  - then the office's name as it will be printed (a sponsorship), name,
+    email, invoice address — the country from a list, and a state or
+    province where the country needs one (the United States, Canada,
+    Australia: regions.ts) — and for an office its VAT number, if it has
+    one (an EU office needs it on the invoice).
   Six tracks: names two a line, email and address a line each, postcode,
   city and country three a line where they fit (Field.svelte).
 
   Its feel (Marco: "top-notch, very smooth"):
   - each field as Field.svelte: what is wrong is said on leaving the
     field or on sending, never while typing, and goes once solved;
-  - the amounts and the tiers: a ring before each, filled once chosen; the
-    one chosen in full ink. "Other" is a field in the line itself: typing
+  - the amounts and the tiers: in a line, no line under them; a ring
+    before each, filled once chosen; the one chosen in full ink. "Other" is a field in the line itself: typing
     in it chooses it, and choosing it puts the caret in;
   - Enter goes to the next field (the iPhone's keyboard shows "next");
     on the last one, or once everything is filled in, it sends;
@@ -33,9 +37,12 @@
 -->
 <script lang="ts">
   import Field from './Field.svelte';
+  import {COUNTRIES} from './countries.ts';
+  import {REGIONS} from './regions.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import type {Inline} from '#lib/data/fixtures.ts';
-  import {draft, FORM_ID, SEND, type Kind} from './draft.svelte.ts';
+  import Send from './Send.svelte';
+  import {draft, FORM_ID, type Kind} from './draft.svelte.ts';
   import {still} from '#lib/motion/still.ts';
 
   type Props = {
@@ -54,10 +61,38 @@
   let submits = $state(0);
 
   type Group = 'amount' | 'tier';
-  type Name = Group | 'office' | 'vat' | 'name' | 'surname' | 'email' | 'address' | 'postcode' | 'city' | 'country';
+  type Name =
+    | Group
+    | 'office'
+    | 'vat'
+    | 'name'
+    | 'surname'
+    | 'email'
+    | 'address'
+    | 'postcode'
+    | 'city'
+    | 'country'
+    | 'region';
   // In the order of the page (Enter goes through them in this order)
-  const who: Name[] = ['name', 'surname', 'email', 'address', 'postcode', 'city', 'country'];
+  // A state or province, where the country needs one (regions.ts)
+  const region = $derived(REGIONS[draft.country]);
+  const who = $derived<Name[]>([
+    'name',
+    'surname',
+    'email',
+    'address',
+    'postcode',
+    'city',
+    'country',
+    ...(region ? (['region'] as const) : [])
+  ]);
   const names = $derived<Name[]>(kind === 'donation' ? ['amount', ...who] : ['tier', 'office', ...who, 'vat']);
+  // Another country: the region chosen for the last one goes
+  $effect(() => {
+    if (draft.region && !region?.list.includes(draft.region)) draft.region = '';
+  });
+
+  const countries = COUNTRIES.map(([, name]) => name);
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function problem(name: Name): string {
@@ -67,8 +102,10 @@
     }
     if (name === 'tier') return draft.tier === null ? 'Please choose one' : '';
     if (name === 'vat') return ''; // (not every office has one)
+    if (name === 'region' && !region) return '';
     const v = draft[name].trim();
-    if (!v) return 'Please fill this in';
+    if (!v)
+      return name === 'country' ? 'Please choose a country' : name === 'region' ? 'Please choose one' : 'Please fill this in';
     if (name === 'email') return EMAIL.test(v) ? '' : 'Please check this address';
     return '';
   }
@@ -92,15 +129,15 @@
     el.focus({preventScroll: true});
     el.scrollIntoView({block: 'center', behavior: still() ? 'auto' : 'smooth'});
   };
-  // A field's input: a text field by its name; a group by the choice
-  // made (the amount typed, for "Other"), else its first
-  function inputOf(name: Name): HTMLInputElement | null {
+  // A field's input (or list): a field by its name; a group by the
+  // choice made (the amount typed, for "Other"), else its first
+  function inputOf(name: Name): HTMLElement | null {
     if (name === 'amount' && draft.choice === 'other') return other ?? null;
     if (name === 'amount' || name === 'tier') {
       const all = [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
       return all.find((el) => el.checked) ?? all[0] ?? null;
     }
-    return form.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    return form.querySelector<HTMLElement>(`[name="${name}"]`);
   }
 
   function send(event: SubmitEvent) {
@@ -124,7 +161,7 @@
   function enter(event: KeyboardEvent) {
     if (event.key !== 'Enter' || event.isComposing) return;
     const at = event.target;
-    if (!(at instanceof HTMLInputElement)) return;
+    if (!(at instanceof HTMLInputElement || at instanceof HTMLSelectElement)) return;
     event.preventDefault();
     if (complete) return void form.requestSubmit();
     const here = names.indexOf((at === other ? 'amount' : at.name) as Name);
@@ -169,7 +206,8 @@
             />
             <span class="dot" aria-hidden="true"></span>
             <!-- as wide as what is typed (or the word Other): the ghost,
-                 unseen, gives the width -->
+                 unseen, gives the width. Once chosen the word goes, its
+                 place stays (nothing moves) -->
             <span class="sized">
               <span class="ghost" aria-hidden="true">{draft.other || 'Other'}</span>
               <input
@@ -178,7 +216,7 @@
                 bind:value={draft.other}
                 oninput={typed}
                 onfocus={() => (draft.choice = 'other')}
-                placeholder="Other"
+                placeholder={draft.choice === 'other' ? '' : 'Other'}
                 aria-label="Another amount, in {currency}"
                 size="1"
                 inputmode="numeric"
@@ -193,15 +231,18 @@
         </div>
       </fieldset>
     {:else}
-      <fieldset class="group" class:wrong={open.tier} aria-describedby={open.tier ? 'tier-said' : undefined}>
+      <fieldset class="group first" class:wrong={open.tier} aria-describedby={open.tier ? 'tier-said' : undefined}>
         <legend class="label name">Tier</legend>
-        <div class="choices">
+        <div class="choices in-line">
           {#each tiers as tier, i (i)}
             <label class="choice tier" class:chosen={draft.tier === i}>
               <input type="radio" name="tier" value={i} bind:group={draft.tier} />
               <span class="dot" aria-hidden="true"></span>
-              <span class="what">{tier.label}</span>
-              <span>{tier.amount} {currency}</span>
+              <!-- (as any Louize text: acronyms, CHF, in small capitals) -->
+              <span class="what">
+                <span><Inlines parts="{tier.amount} {currency}" /></span>
+                <span><Inlines parts={tier.label} /></span>
+              </span>
             </label>
           {/each}
         </div>
@@ -219,8 +260,6 @@
         autocomplete="organization"
         enterkeyhint="next"
       />
-      <!-- (what is given, then two lines, then who gives it) -->
-      <span class="gap" aria-hidden="true"></span>
     {/if}
 
     <Field
@@ -299,10 +338,26 @@
       message={problem('country')}
       {submits}
       size="third"
+      options={countries}
       autocomplete="country-name"
-      autocapitalize="words"
-      enterkeyhint={kind === 'donation' ? 'send' : 'next'}
+      enterkeyhint={kind === 'donation' && !region ? 'send' : 'next'}
     />
+    <!-- The United States, Canada, Australia: a state or province, under
+         the country's line (it fades in; nothing above it moves) -->
+    {#if region}
+      <Field
+        label={region.label}
+        name="region"
+        bind:value={draft.region}
+        message={problem('region')}
+        {submits}
+        start
+        appear
+        options={region.list}
+        autocomplete="address-level1"
+        enterkeyhint={kind === 'donation' ? 'send' : 'next'}
+      />
+    {/if}
     {#if kind === 'sponsorship'}
       <Field
         label="VAT number, if any"
@@ -319,7 +374,7 @@
 
   <!-- Phone only: on the other screens, on the footer's line (the page) -->
   <div class="send">
-    <span class="hover" class:active={complete}><button type="submit">{SEND}</button></span>
+    <Send ready={complete} />
     <p class="note"><Inlines parts={note} /></p>
   </div>
 </form>
@@ -340,11 +395,10 @@
     row-gap: var(--row);
   }
 
-  /* THE AMOUNTS AND THE TIERS — choices in the field's type over its
-     line: the amounts in a line, the tiers one a line. A ring before each,
-     filled once chosen; quiet, the one chosen in full ink, half the ink
-     under the pointer. The line, as a field's: full ink while choosing
-     or when something is wrong */
+  /* THE AMOUNTS AND THE TIERS — choices in the field's type, in a line
+     (as many lines as needed), no line under them (Marco, 7 Dec). A ring
+     before each, filled once chosen; quiet, the one chosen in full ink,
+     half the ink under the pointer */
   .group {
     position: relative;
     grid-column: 1 / -1;
@@ -355,14 +409,9 @@
     border: 0;
     min-width: 0;
   }
-  /* What is given, then twice the rows' space before who gives it: once
-     more under the amounts; after the office, an empty row of its own
-     (the rows' space on each side of it) */
+  /* What is given, then twice the rows' space before who gives it */
   .first {
     margin-bottom: var(--row);
-  }
-  .gap {
-    grid-column: 1 / -1;
   }
   .group legend {
     padding: 0;
@@ -373,26 +422,12 @@
   .group:focus-within legend {
     --lit: 1;
   }
-  .choices {
-    display: grid;
-    gap: var(--u);
-  }
   .choices.in-line {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: calc(4 * var(--u));
     row-gap: var(--u);
-    padding-bottom: var(--u);
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
-    transition: --lit var(--hover);
-  }
-  .choices.in-line:hover {
-    --lit: 0.5;
-  }
-  .group:focus-within .choices.in-line,
-  .group.wrong .choices.in-line {
-    --lit: 1;
   }
   .choice {
     position: relative;
@@ -409,18 +444,6 @@
   }
   .choice.chosen {
     --lit: 1;
-  }
-  /* A tier: one a line, its own line under it, its amount at the end */
-  .tier {
-    gap: calc(2 * var(--u));
-    padding-bottom: var(--u);
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
-  }
-  .group.wrong .tier {
-    border-bottom-color: var(--ink);
-  }
-  .what {
-    flex: 1;
   }
   .choice input[type='radio'] {
     position: absolute;
@@ -442,6 +465,15 @@
   }
   .chosen .dot {
     --on: 1;
+  }
+  /* A tier: its amount, what it is for on the line below (Marco, 7 Dec);
+     the ring on the first line */
+  .what {
+    display: grid;
+  }
+  .tier .dot {
+    align-self: flex-start;
+    margin-top: calc(0.75 * var(--u)); /* centred on the first line (3 units) */
   }
   .choice input[type='radio']:focus-visible ~ .dot {
     outline: 1px solid var(--ink-quiet);
@@ -513,13 +545,10 @@
   @media (max-width: 767px) {
     .send {
       display: grid;
+      justify-items: start;
       gap: calc(2 * var(--u));
       margin-top: calc(8 * var(--u));
       font: var(--type-ui);
-    }
-    .send button {
-      text-transform: uppercase; /* as DELUS in the footer */
-      cursor: pointer;
     }
     .note {
       margin: 0;

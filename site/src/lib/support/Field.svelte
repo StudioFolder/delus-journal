@@ -17,6 +17,11 @@
   follows the text as it grows. `filter`: what may be typed (digits).
   The whole line is the field: a click anywhere on it puts the caret in.
 
+  `options`: a list to choose from instead of a text (the countries): the
+  browser's own list — the iPhone's picker; typing a name's first letters
+  goes to it — in a field as the others, a small arrow at the line's end
+  (quiet, in ink under the pointer or while choosing).
+
   Its width in the form's six tracks (SupportForm.svelte): `size` whole,
   half or third; `start` begins a line. Thirds stand three a line where
   they fit (the form at least 540px wide), else two; on a form narrower
@@ -24,7 +29,7 @@
 -->
 <script lang="ts">
   import {untrack} from 'svelte';
-  import type {HTMLInputAttributes} from 'svelte/elements';
+  import type {HTMLInputAttributes, HTMLSelectAttributes} from 'svelte/elements';
 
   // (the input's own `size` is set here: see .sized below)
   type Props = Omit<HTMLInputAttributes, 'value' | 'size'> & {
@@ -34,8 +39,10 @@
     submits?: number;
     suffix?: string;
     filter?: (value: string) => string;
+    options?: string[];
     size?: 'whole' | 'half' | 'third';
     start?: boolean; // begins a line
+    appear?: boolean; // fades in when it comes (a field shown only at times)
   };
   let {
     label,
@@ -44,8 +51,10 @@
     submits = 0,
     suffix,
     filter,
+    options,
     size = 'half',
     start = false,
+    appear = false,
     ...input
   }: Props = $props();
   const id = $props.id();
@@ -77,9 +86,28 @@
   const left = () => value.trim() && flag();
 </script>
 
-<div class="field {size}" class:start class:wrong={flagged}>
+<div class="field {size}" class:start class:fade={appear} class:now={appear} class:wrong={flagged}>
   <label class="label name" for={id}>{label}</label>
   <label class="line" for={id}>
+    {#if options}
+      <span class="input">
+        <select
+          {id}
+          bind:value
+          onchange={typed}
+          onblur={left}
+          aria-invalid={flagged}
+          aria-describedby={flagged ? `${id}-said` : undefined}
+          {...input as HTMLSelectAttributes}
+        >
+          <option value="" disabled></option>
+          {#each options as option (option)}
+            <option value={option}>{option}</option>
+          {/each}
+        </select>
+      </span>
+      <span class="arrow" aria-hidden="true"></span>
+    {:else}
     <span class="input" class:sized={suffix}>
       {#if suffix}<span class="ghost" aria-hidden="true">{value}</span>{/if}
       <input
@@ -94,6 +122,7 @@
       />
     </span>
     {#if suffix}<span class="suffix" aria-hidden="true">{suffix}</span>{/if}
+    {/if}
   </label>
   <div class="said" class:open={flagged}>
     <p id="{id}-said"><span>{said}</span></p>
@@ -167,6 +196,12 @@
     min-width: 0;
     display: grid;
   }
+  /* (input and list exactly a line high, 3 units: Safari draws an input
+     a pixel taller than its line, and the lines of a row would differ) */
+  input,
+  select {
+    height: calc(3 * var(--u));
+  }
   input {
     width: 100%;
     min-width: 0;
@@ -187,6 +222,49 @@
     -webkit-text-fill-color: var(--ink);
     -webkit-box-shadow: 0 0 0 100px var(--bg) inset;
     transition: background-color 1000000s;
+  }
+
+  /* A list to choose from: the field's look; the arrow over its end
+     (the list opens wherever the line is clicked) */
+  .line {
+    position: relative;
+  }
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 0 calc(2 * var(--u)) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: var(--type-text);
+    color: var(--ink);
+    outline: none;
+    appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  /* The list the browser opens: its own colours, in the page's tone */
+  option {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+  /* The arrow (⌄, drawn: 1 unit, as the link's ↗), centred on the text's
+     line; quiet, in ink under the pointer or while choosing */
+  .arrow {
+    position: absolute;
+    right: 0;
+    top: var(--u);
+    width: var(--u);
+    height: var(--u);
+    background: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.25'%3E%3Cpath d='M0.5 2.25 4 5.75l3.5-3.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+    transition: --lit var(--hover);
+  }
+  .field:hover .arrow,
+  .field:focus-within .arrow {
+    --lit: 1;
   }
 
   /* With a word after it: the field as wide as what is typed (the ghost,

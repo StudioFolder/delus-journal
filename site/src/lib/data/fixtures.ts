@@ -621,13 +621,15 @@ export const about = cms?.about ?? localAbout;
 
 // Support: the page's text, then two forms — a donation (amounts to
 // choose from, or another) and a sponsorship (one of the tiers) — the
-// note by their button, and the text shown once a form is sent. The
+// note by their button, the text shown once a form is sent, and the list
+// of current sponsors (names first, then their affiliation). The
 // longer texts in blocks, as a news text. As loaded into the CMS on 7 Dec
 // (the sponsorship's text and tiers from About).
 export type Support = {
   text: NewsBlock[];
-  donation: {title: string; text: NewsBlock[]; amounts: number[]};
-  sponsorship: {title: string; text: NewsBlock[]; tiers: {label: string; amount: number}[]};
+  donation: {title: string; subtitle: string; text: NewsBlock[]; amounts: number[]};
+  sponsorship: {title: string; subtitle: string; text: NewsBlock[]; tiers: {label: string; amount: number}[]};
+  sponsors: {title: string; list: {name: string; affiliation?: string; sortAs?: string}[]};
   currency: string;
   note: string | Inline[];
   thanks: NewsBlock[];
@@ -638,11 +640,13 @@ const localSupport: Support = {
   ],
   donation: {
     title: 'Make a Donation',
+    subtitle: 'For individuals',
     text: ['Individuals who wish to support DELUS are invited to make a one-time contribution of any amount.'],
     amounts: [5, 10, 25, 50]
   },
   sponsorship: {
     title: 'Become a Sponsor',
+    subtitle: 'For organisations',
     text: [
       'In order to foster a closer relationship with landscape architectural practitioners, the magazine has established a sponsorship program with landscape offices.',
       'A sponsorship is a way to gain more visibility among students of the Landscape Architecture Master Programme and the Department of Architecture at ETH Zurich and its broader network. Sponsors are mentioned by name on the back of the upcoming issue and receive 2 copies of the issue after the publication, or 4 copies for offices with more than 10 employees. We offer two sponsorship tiers:'
@@ -650,6 +654,20 @@ const localSupport: Support = {
     tiers: [
       {label: 'Offices with less than 10 employees', amount: 500},
       {label: 'Offices with more than 10 employees', amount: 1000}
+    ]
+  },
+  sponsors: {
+    title: 'Current Sponsors',
+    list: [
+      {name: 'Philip Ursprung', affiliation: 'Chair of History of Art and Architecture'},
+      {name: 'Tom Avermate', affiliation: 'Chair of the History and Theory of Urban Design'},
+      {name: 'Aisling O’Carroll', affiliation: 'Chair of Landscape Architecture and Geohistorical Practice'},
+      {name: 'Milica Topalovic', affiliation: 'Chair of Architecture and Territorial Planning'},
+      {name: 'Martina Voser', affiliation: 'Chair of Landscape Architecture'},
+      {name: 'Matthias Krebs, Stephan Herde', affiliation: 'Krebs & Herde'},
+      {name: 'Lucius und Annemarie Burckhardt Stiftung', sortAs: 'Burckhardt'},
+      {name: 'Momoyo Kaijima'},
+      {name: 'Daniel Rea', affiliation: 'Periscope'}
     ]
   },
   currency: 'CHF',

@@ -332,13 +332,25 @@ export const cms = issueDocs.length
         text: newsText(support.text),
         donation: {
           title: (support.donation?.title ?? '') as string,
+          subtitle: (support.donation?.subtitle ?? '') as string,
           text: newsText(support.donation?.text),
           amounts: (support.donation?.amounts ?? []) as number[]
         },
         sponsorship: {
           title: (support.sponsorship?.title ?? '') as string,
+          subtitle: (support.sponsorship?.subtitle ?? '') as string,
           text: newsText(support.sponsorship?.text),
           tiers: (support.sponsorship?.tiers ?? []).map((t: Doc) => ({label: (t.label ?? '') as string, amount: (t.amount ?? 0) as number}))
+        },
+        sponsors: {
+          title: (support.sponsors?.title ?? '') as string,
+          list: (support.sponsors?.list ?? [])
+            .filter((s: Doc) => s.name)
+            .map((s: Doc) => ({
+              name: s.name as string,
+              ...(s.affiliation && {affiliation: s.affiliation as string}),
+              ...(s.sortAs && {sortAs: s.sortAs as string})
+            }))
         },
         currency: (support.currency ?? 'CHF') as string,
         note: simple(support.note) ?? '',
