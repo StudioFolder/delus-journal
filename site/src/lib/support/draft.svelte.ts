@@ -26,6 +26,7 @@ export type Draft = {
   city: string;
   country: string;
   region: string; // a state or province, where the country needs one (regions.ts)
+  message: string; // a few words for the editors, if any
 };
 
 const blank = (kind: Kind): Draft => ({
@@ -42,7 +43,8 @@ const blank = (kind: Kind): Draft => ({
   postcode: '',
   city: '',
   country: '',
-  region: ''
+  region: '',
+  message: ''
 });
 
 export const draft = $state<Draft>(blank('donation'));

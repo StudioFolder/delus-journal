@@ -13,6 +13,10 @@
     still empty or wrong;
   and it goes as soon as what is typed is right.
 
+  `lowercase` (an email address): shown in small letters as it is typed
+  (only shown: the caret never jumps), kept so — and without spaces at
+  either end — on leaving the field.
+
   `suffix`: a word after what is typed (CHF after an amount), which
   follows the text as it grows. `filter`: what may be typed (digits).
   The whole line is the field: a click anywhere on it puts the caret in.
@@ -22,14 +26,21 @@
   goes to it — in a field as the others, a small arrow at the line's end
   (quiet, in ink under the pointer or while choosing).
 
+  `multiline`: a text of several lines (a message): it starts a line high
+  and grows with what is typed (the ghost, the same text, unseen, gives
+  the height); Enter makes a new line. `words`: how many words it takes —
+  for its last 20, a quiet count at the right under the line ("12 words
+  left"), in ink past them ("3 words too many"); nothing is cut.
+
   Its width in the form's six tracks (SupportForm.svelte): `size` whole,
-  half or third; `start` begins a line. Thirds stand three a line where
-  they fit (the form at least 540px wide), else two; on a form narrower
-  than 400px (Phone) every field takes the whole line.
+  half, third or two thirds; `start` begins a line. Thirds stand three a
+  line where they fit (the form at least 540px wide), else two, and two
+  thirds take the whole line; on a form narrower than 400px (Phone)
+  every field takes the whole line.
 -->
 <script lang="ts">
   import {untrack} from 'svelte';
-  import type {HTMLInputAttributes, HTMLSelectAttributes} from 'svelte/elements';
+  import type {HTMLInputAttributes, HTMLSelectAttributes, HTMLTextareaAttributes} from 'svelte/elements';
 
   // (the input's own `size` is set here: see .sized below)
   type Props = Omit<HTMLInputAttributes, 'value' | 'size'> & {
@@ -40,7 +51,10 @@
     suffix?: string;
     filter?: (value: string) => string;
     options?: string[];
-    size?: 'whole' | 'half' | 'third';
+    multiline?: boolean;
+    words?: number;
+    lowercase?: boolean;
+    size?: 'whole' | 'half' | 'third' | 'twoThirds';
     start?: boolean; // begins a line
     appear?: boolean; // fades in when it comes (a field shown only at times)
   };
@@ -52,6 +66,9 @@
     suffix,
     filter,
     options,
+    multiline = false,
+    words,
+    lowercase = false,
     size = 'half',
     start = false,
     appear = false,
@@ -82,8 +99,23 @@
     }
     if (flagged && message !== said) flagged = false;
   }
+  // The words left (`words`): counted on spaces
+  const remaining = $derived(
+    words === undefined ? undefined : words - (value.trim() ? value.trim().split(/\s+/).length : 0)
+  );
+  const counted = $derived(
+    remaining === undefined
+      ? ''
+      : remaining >= 0
+        ? `${remaining} word${remaining === 1 ? '' : 's'} left`
+        : `${-remaining} word${remaining === -1 ? '' : 's'} too many`
+  );
+
   // Leaving: what is wrong with what was typed (not a field left empty)
-  const left = () => value.trim() && flag();
+  function left() {
+    if (lowercase) value = value.trim().toLowerCase();
+    if (value.trim()) flag();
+  }
 </script>
 
 <div class="field {size}" class:start class:fade={appear} class:now={appear} class:wrong={flagged}>
@@ -107,11 +139,27 @@
         </select>
       </span>
       <span class="arrow" aria-hidden="true"></span>
+    {:else if multiline}
+      <span class="input grow">
+        <!-- (a space after the text: a new line typed at its end shows at once) -->
+        <span class="ghost" aria-hidden="true">{`${value} `}</span>
+        <textarea
+          {id}
+          bind:value
+          oninput={typed}
+          onblur={left}
+          rows="1"
+          aria-invalid={flagged}
+          aria-describedby={flagged ? `${id}-said` : undefined}
+          {...input as HTMLTextareaAttributes}
+        ></textarea>
+      </span>
     {:else}
     <span class="input" class:sized={suffix}>
       {#if suffix}<span class="ghost" aria-hidden="true">{value}</span>{/if}
       <input
         {id}
+        class:lowercase
         bind:value
         oninput={typed}
         onblur={left}
@@ -127,6 +175,9 @@
   <div class="said" class:open={flagged}>
     <p id="{id}-said"><span>{said}</span></p>
   </div>
+  {#if remaining !== undefined}
+    <p class="count" class:shown={remaining <= 20} class:over={remaining < 0} aria-live="polite">{counted}</p>
+  {/if}
 </div>
 
 <style>
@@ -148,12 +199,18 @@
   .third {
     grid-column-end: span 2;
   }
+  .twoThirds {
+    grid-column-end: span 4;
+  }
   .start {
     grid-column-start: 1;
   }
   @container (max-width: 539px) {
     .third {
       grid-column-end: span 3;
+    }
+    .twoThirds {
+      grid-column: 1 / -1;
     }
   }
   @container (max-width: 399px) {
@@ -215,6 +272,9 @@
     outline: none;
     appearance: none;
   }
+  input.lowercase {
+    text-transform: lowercase;
+  }
   /* The browser's own colours for what it fills in itself (a saved
      address): none — the text in ink, on the page's ground */
   input:autofill,
@@ -267,6 +327,35 @@
     --lit: 1;
   }
 
+  /* Several lines: the text and its ghost in one cell — the ghost, unseen,
+     the same text, gives the height, so the field grows line by line */
+  .grow {
+    grid-template-columns: minmax(0, 1fr); /* (the line's width: the ghost wraps in it) */
+  }
+  .grow > * {
+    grid-area: 1 / 1;
+    font: var(--type-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .grow .ghost {
+    visibility: hidden;
+    white-space: pre-wrap; /* (over the one-line ghost's, below) */
+  }
+  textarea {
+    height: 100%;
+    min-height: calc(3 * var(--u));
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    caret-color: var(--ink);
+    outline: none;
+    resize: none;
+    overflow: hidden;
+  }
+
   /* With a word after it: the field as wide as what is typed (the ghost,
      the same text, unseen, gives the width; the input itself is made one
      character wide, size=1, so that its own width doesn't count), the
@@ -308,5 +397,27 @@
     display: block;
     padding-top: var(--u);
     font: var(--type-ui);
+  }
+  /* The words left: under the line at its right end, where a problem
+     would be said (that at the left); quiet, in ink past the limit */
+  .count {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin: 0;
+    padding-top: var(--u);
+    font: var(--type-ui);
+    color: var(--ink-quiet);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--hover),
+      color var(--hover);
+  }
+  .count.shown {
+    opacity: 1;
+  }
+  .count.over {
+    color: var(--ink);
   }
 </style>

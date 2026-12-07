@@ -2,14 +2,17 @@
   THE SUPPORT FORM — what is given first, then (two lines further down)
   who gives it:
   - a donation: its amount, chosen in a line among those offered (the
-    CMS: 5, 10, 25, 50) or typed in the last place, "Other";
+    CMS: 5, 10, 25, 50), each with its currency (CHF, in small capitals,
+    as the tiers'), or typed in the last place, "Other";
   - a sponsorship: its tier — its amount, what it is for below — the
     tiers in a line where they fit;
-  - then the office's name as it will be printed (a sponsorship), name,
-    email, invoice address — the country from a list, and a state or
-    province where the country needs one (the United States, Canada,
-    Australia: regions.ts) — and for an office its VAT number, if it has
-    one (an EU office needs it on the invoice).
+  - then (a sponsorship) the organisation's name and, on
+    the same line where it fits, its VAT number if it has one (an EU office
+    needs it on the invoice); name, email, invoice address — the country
+    from a list, and a state or province where the country needs one (the
+    United States, Canada, Australia: regions.ts);
+  - last, a message for the editors, if any: it grows as it is typed; a
+    hundred words at most (counted for its last 20 words, Field.svelte).
   Six tracks: names two a line, email and address a line each, postcode,
   city and country three a line where they fit (Field.svelte).
 
@@ -58,6 +61,7 @@
 
   let form: HTMLFormElement;
   let other = $state<HTMLInputElement>(); // the amount typed
+  let typing = $state(false); // the caret in it
   let submits = $state(0);
 
   type Group = 'amount' | 'tier';
@@ -72,7 +76,8 @@
     | 'postcode'
     | 'city'
     | 'country'
-    | 'region';
+    | 'region'
+    | 'message';
   // In the order of the page (Enter goes through them in this order)
   // A state or province, where the country needs one (regions.ts)
   const region = $derived(REGIONS[draft.country]);
@@ -84,15 +89,20 @@
     'postcode',
     'city',
     'country',
-    ...(region ? (['region'] as const) : [])
+    ...(region ? (['region'] as const) : []),
+    'message'
   ]);
-  const names = $derived<Name[]>(kind === 'donation' ? ['amount', ...who] : ['tier', 'office', ...who, 'vat']);
+  const names = $derived<Name[]>(kind === 'donation' ? ['amount', ...who] : ['tier', 'office', 'vat', ...who]);
   // Another country: the region chosen for the last one goes
   $effect(() => {
     if (draft.region && !region?.list.includes(draft.region)) draft.region = '';
   });
 
   const countries = COUNTRIES.map(([, name]) => name);
+
+  // The message: a hundred words at most (Marco, 7 Dec)
+  const MESSAGE_WORDS = 100;
+  const words = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function problem(name: Name): string {
@@ -102,6 +112,7 @@
     }
     if (name === 'tier') return draft.tier === null ? 'Please choose one' : '';
     if (name === 'vat') return ''; // (not every office has one)
+    if (name === 'message') return words(draft.message) > MESSAGE_WORDS ? `Please keep it to ${MESSAGE_WORDS} words` : '';
     if (name === 'region' && !region) return '';
     const v = draft[name].trim();
     if (!v)
@@ -142,6 +153,7 @@
 
   function send(event: SubmitEvent) {
     event.preventDefault();
+    draft.email = draft.email.trim().toLowerCase(); // (as on leaving its field)
     submits++;
     for (const group of ['amount', 'tier'] as const) {
       said[group] = names.includes(group) ? problem(group) : '';
@@ -161,7 +173,7 @@
   function enter(event: KeyboardEvent) {
     if (event.key !== 'Enter' || event.isComposing) return;
     const at = event.target;
-    if (!(at instanceof HTMLInputElement || at instanceof HTMLSelectElement)) return;
+    if (!(at instanceof HTMLInputElement || at instanceof HTMLSelectElement)) return; // (in the message, a new line)
     event.preventDefault();
     if (complete) return void form.requestSubmit();
     const here = names.indexOf((at === other ? 'amount' : at.name) as Name);
@@ -186,45 +198,61 @@
   <div class="fields">
     {#if kind === 'donation'}
       <fieldset class="group first" class:wrong={open.amount} aria-describedby={open.amount ? 'amount-said' : undefined}>
-        <legend class="label name">Amount ({currency})</legend>
+        <legend class="label name">Amount</legend>
         <div class="choices in-line">
           {#each amounts as n (n)}
             <label class="choice" class:chosen={draft.choice === n}>
               <input type="radio" name="amount" value={n} bind:group={draft.choice} />
               <span class="dot" aria-hidden="true"></span>
-              <span>{n}</span>
+              <span><Inlines parts="{n} {currency}" /></span>
             </label>
           {/each}
-          <label class="choice" class:chosen={draft.choice === 'other'}>
-            <input
-              type="radio"
-              name="amount"
-              value="other"
-              aria-label="Another amount"
-              bind:group={draft.choice}
-              onchange={() => other?.focus()}
-            />
-            <span class="dot" aria-hidden="true"></span>
-            <!-- as wide as what is typed (or the word Other): the ghost,
-                 unseen, gives the width. Once chosen the word goes, its
-                 place stays (nothing moves) -->
-            <span class="sized">
-              <span class="ghost" aria-hidden="true">{draft.other || 'Other'}</span>
+          <!-- "Other": its ring a label of its own, the field beside it —
+               not inside the label: Safari gives a click in the field to
+               the label's ring, which takes the focus from the field.
+               Chosen, the caret goes into the field — a moment later:
+               Safari focuses the ring itself after its change -->
+          <span class="choice" class:chosen={draft.choice === 'other'}>
+            <label class="ring">
               <input
-                name="other"
-                bind:this={other}
-                bind:value={draft.other}
-                oninput={typed}
-                onfocus={() => (draft.choice = 'other')}
-                placeholder={draft.choice === 'other' ? '' : 'Other'}
-                aria-label="Another amount, in {currency}"
-                size="1"
-                inputmode="numeric"
-                autocomplete="off"
-                enterkeyhint="next"
+                type="radio"
+                name="amount"
+                value="other"
+                aria-label="Another amount"
+                bind:group={draft.choice}
+                onchange={() => setTimeout(() => other?.focus())}
               />
+              <span class="dot" aria-hidden="true"></span>
+            </label>
+            <!-- As wide as what is typed, or as the word Other while it is
+                 empty (the ghost, unseen, gives the width): chosen, the word
+                 goes and its place stays — nothing moves. The currency, its
+                 place kept from the start, fades in once the field is left
+                 with an amount in it, a word space after it (one run of
+                 text, as in the amounts offered) -->
+            <span>
+              <span class="sized">
+                <span class="ghost" aria-hidden="true">{draft.other || 'Other'}</span>
+                <input
+                  name="other"
+                  bind:this={other}
+                  bind:value={draft.other}
+                  oninput={typed}
+                  onfocus={() => ((draft.choice = 'other'), (typing = true))}
+                  onblur={() => (typing = false)}
+                  placeholder={draft.choice === 'other' ? '' : 'Other'}
+                  aria-label="Another amount, in {currency}"
+                  size="1"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  enterkeyhint="next"
+                />
+              </span>
+              {' '}<span class="unit" class:shown={draft.choice === 'other' && !!draft.other && !typing}
+                ><Inlines parts={currency} /></span
+              >
             </span>
-          </label>
+          </span>
         </div>
         <div class="said" class:open={open.amount}>
           <p id="amount-said"><span>{said.amount}</span></p>
@@ -241,7 +269,7 @@
               <!-- (as any Louize text: acronyms, CHF, in small capitals) -->
               <span class="what">
                 <span><Inlines parts="{tier.amount} {currency}" /></span>
-                <span><Inlines parts={tier.label} /></span>
+                <span class="label"><Inlines parts={tier.label} sc={false} /></span>
               </span>
             </label>
           {/each}
@@ -251,13 +279,23 @@
         </div>
       </fieldset>
       <Field
-        label="Office, as printed in the issue"
+        label="Organisation"
         name="office"
         bind:value={draft.office}
         message={problem('office')}
         {submits}
-        size="whole"
+        size="twoThirds"
         autocomplete="organization"
+        enterkeyhint="next"
+      />
+      <Field
+        label="VAT number (optional)"
+        name="vat"
+        bind:value={draft.vat}
+        {submits}
+        size="third"
+        autocapitalize="characters"
+        spellcheck="false"
         enterkeyhint="next"
       />
     {/if}
@@ -293,6 +331,7 @@
       message={problem('email')}
       {submits}
       size="whole"
+      lowercase
       inputmode="email"
       autocomplete="email"
       autocapitalize="off"
@@ -340,7 +379,7 @@
       size="third"
       options={countries}
       autocomplete="country-name"
-      enterkeyhint={kind === 'donation' && !region ? 'send' : 'next'}
+      enterkeyhint="next"
     />
     <!-- The United States, Canada, Australia: a state or province, under
          the country's line (it fades in; nothing above it moves) -->
@@ -355,21 +394,22 @@
         appear
         options={region.list}
         autocomplete="address-level1"
-        enterkeyhint={kind === 'donation' ? 'send' : 'next'}
+        enterkeyhint="next"
       />
     {/if}
-    {#if kind === 'sponsorship'}
-      <Field
-        label="VAT number, if any"
-        name="vat"
-        bind:value={draft.vat}
-        {submits}
-        start
-        autocapitalize="characters"
-        spellcheck="false"
-        enterkeyhint="send"
-      />
-    {/if}
+    <!-- A few words for the editors, if any: the last field -->
+    <Field
+      label="Message (optional)"
+      name="message"
+      bind:value={draft.message}
+      message={problem('message')}
+      words={MESSAGE_WORDS}
+      {submits}
+      size="whole"
+      start
+      multiline
+      maxlength={2000}
+    />
   </div>
 
   <!-- Phone only: on the other screens, on the footer's line (the page) -->
@@ -452,10 +492,14 @@
     height: 1px;
     margin: 0;
   }
-  /* The ring: 1.5 units, on the text's line; filled once chosen */
+  /* The ring: 1.5 units, filled once chosen; centred on the text's
+     x-height — where Louize's old-style figures and small letters stand —
+     not on its line: on the baseline, raised by half the x-height (ex, the
+     choice's own font) less half its size */
   .dot {
     flex: none;
-    align-self: center;
+    align-self: baseline;
+    transform: translateY(calc(0.75 * var(--u) - 0.5ex));
     width: calc(1.5 * var(--u));
     height: calc(1.5 * var(--u));
     border: 1px solid currentColor;
@@ -466,15 +510,13 @@
   .chosen .dot {
     --on: 1;
   }
-  /* A tier: its amount, what it is for on the line below (Marco, 7 Dec);
-     the ring on the first line */
+  /* A tier: its amount, what it is for on the line below (Marco, 7 Dec)
+     — in small capitals, as a field's name (TIER), in the choice's colour;
+     the ring by the amount (the first line's baseline: the choice's) */
   .what {
     display: grid;
   }
-  .tier .dot {
-    align-self: flex-start;
-    margin-top: calc(0.75 * var(--u)); /* centred on the first line (3 units) */
-  }
+
   .choice input[type='radio']:focus-visible ~ .dot {
     outline: 1px solid var(--ink-quiet);
     outline-offset: calc(0.5 * var(--u));
@@ -482,7 +524,17 @@
 
   /* "Other": a field in the line, as wide as what is typed */
   .sized {
-    display: grid;
+    display: inline-grid;
+    vertical-align: baseline;
+  }
+  /* The currency after the amount typed: unseen until the field is left
+     with an amount in it, then fading in (its place always kept) */
+  .unit {
+    opacity: 0;
+    transition: opacity var(--fade-time) ease;
+  }
+  .unit.shown {
+    opacity: 1;
   }
   .ghost,
   .sized input {
@@ -492,8 +544,15 @@
   .ghost {
     visibility: hidden;
     white-space: pre;
+    min-width: 1ch; /* (room for the caret, empty) */
+  }
+  /* (the ring's label lays out as if it weren't there: the ring is the
+     choice's, as the others') */
+  .ring {
+    display: contents;
   }
   .sized input {
+    cursor: text;
     width: 100%;
     min-width: 0;
     padding: 0;
