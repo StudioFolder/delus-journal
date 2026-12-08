@@ -518,6 +518,10 @@ export type Post = {
   // (events/NewsText)
   time?: string;
   place?: string;
+  // The issue it is about (Sanity: Related issue) and a page elsewhere
+  // (Sanity: Link): after the text, with When and Where (events/NewsText)
+  issue?: {number: number; title: string; slug: string};
+  link?: string;
 };
 
 // The news, newest first. `slug` is what the CMS generates from the title

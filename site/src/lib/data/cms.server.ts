@@ -338,6 +338,7 @@ function issueOf(i: Doc): Issue {
 const KINDS: Record<string, string> = {news: 'News', event: 'Event', openCall: 'Open call'};
 
 function postOf(p: Doc): Post {
+  const related = p.relatedIssue?._ref && issueDocs.find((i) => i._id === p.relatedIssue._ref);
   const images = (p.images ?? []).map(figureOf).filter(Boolean) as Figure[];
   return {
     slug: p.slug.current,
@@ -347,6 +348,8 @@ function postOf(p: Doc): Post {
     ...(p.text?.length && {body: newsText(p.text)}),
     ...(p.time?.trim() && {time: p.time.trim()}),
     ...(p.place?.trim() && {place: p.place.trim()}),
+    ...(related && {issue: {number: related.number, title: quoted(related.title), slug: related.slug.current}}),
+    ...(p.link && {link: p.link}),
     ...(images.length && {images})
   };
 }

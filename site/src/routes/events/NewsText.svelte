@@ -15,10 +15,12 @@
   - the text (Sanity's rich text): paragraphs, quotes, headings, lists —
     drawn by lib/type/Blocks.svelte, as the About text;
   - then an event's When and Where (Sanity: When, Where; when filled
-    in), each under its title, as a section of the About text — side by
-    side from Medium up, each half the text's width, a column apart;
-    one under the other on Narrow and Phone (Marco, 8 Dec) (the date
-    above the title is the day the news was published, not the event's);
+    in), and any item's Related issue (its number and title, a link to
+    its page) and Link (the site's name, a link to the page), each under
+    its title, as a section of the About text — two side by side from
+    Medium up, each half the text's width, a column apart; one under the
+    other on Narrow and Phone (Marco, 8 Dec) (the date above the title is
+    the day the news was published, not the event's);
   - IMAGE — the first image, under the title, centred on the text, with two
     lines below it. It fits a square box half as wide as the text: a
     horizontal image takes the box's width, a vertical one its height, so
@@ -46,8 +48,8 @@
 
 <script lang="ts">
   import {tick} from 'svelte';
-  import type {Figure, Post} from '#lib/data/fixtures.ts';
-  import {fullDate} from '#lib/data/format.ts';
+  import type {Figure, Inline, Post} from '#lib/data/fixtures.ts';
+  import {fullDate, issueLabel} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import Blocks from '#lib/type/Blocks.svelte';
   import Picture from '#lib/image/Picture.svelte';
@@ -111,12 +113,27 @@
     step(moved < 0 ? 1 : -1);
   }
   const tap = (act: () => void) => () => (swiped ? (swiped = false) : act());
-  // When and Where, each under its title (an event's)
+  // When and Where (an event's), Related issue and Link: each under its title
+  const site = (href: string) => {
+    try {
+      return new URL(href).hostname.replace(/^www\./, '');
+    } catch {
+      return href;
+    }
+  };
+  type Fact = {label: string; parts?: string | Inline[]};
   const facts = $derived(
-    [
-      {label: 'When', text: post.time},
-      {label: 'Where', text: post.place}
-    ].filter((f) => f.text)
+    (
+      [
+        {label: 'When', parts: post.time},
+        {label: 'Where', parts: post.place},
+        {
+          label: 'Related issue',
+          parts: post.issue && [{link: `${issueLabel(post.issue.number)}, ${post.issue.title}`, href: `/issues/${post.issue.slug}/`}]
+        },
+        {label: 'Link', parts: post.link && [{link: site(post.link), href: post.link}]}
+      ] as Fact[]
+    ).filter((f): f is Required<Fact> => !!f.parts)
   );
 </script>
 
@@ -172,7 +189,7 @@
       {#each facts as fact (fact.label)}
         <div>
           <dt class="label">{fact.label}</dt>
-          <dd class="display"><Inlines parts={fact.text!} /></dd>
+          <dd class="display"><Inlines parts={fact.parts} /></dd>
         </div>
       {/each}
     </dl>
