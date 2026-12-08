@@ -7,8 +7,8 @@
   height they looked unequal), centred on the row, a column apart,
   wrapping only where the row is too narrow. Drawn in the ink from its
   file's shapes (as the icons: a mask; the file is written into the page,
-  scripts/content.mjs), so it follows the tone and the contrast. One with
-  a link turns quiet under the pointer, softly. Its name is read out.
+  scripts/content.mjs), so it follows the tone and the contrast. No hover
+  effect, with a link or without (Marco, 8 Dec). Its name is read out.
   Wireframe: each its box.
 -->
 <script lang="ts">
@@ -51,13 +51,8 @@
   .logo {
     display: block;
     height: 100%;
-    background: color-mix(in srgb, var(--ink-quiet) calc(var(--lit, 0) * 100%), var(--ink));
+    background: var(--ink);
     mask: var(--mask) center / contain no-repeat;
-    transition: --lit var(--hover);
-  }
-  a:hover .logo,
-  a:focus-visible .logo {
-    --lit: 1;
   }
   .wire .logo {
     mask: none;
