@@ -22,9 +22,10 @@
     other on Narrow and Phone (Marco, 8 Dec) (the date above the title is
     the day the news was published, not the event's);
   - IMAGE — the first image, under the title, centred on the text, with two
-    lines below it. It fits a square box half as wide as the text: a
-    horizontal image takes the box's width, a vertical one its height, so
-    both weigh about the same. Its box first, the image fading in over it
+    lines below it. It fits a square box half as wide as the text — on
+    Phone as wide as the text (Marco, 8 Dec: bigger, less margin at the
+    sides): a horizontal image takes the box's width, a vertical one its
+    height, so both weigh about the same. Its box first, the image fading in over it
     (#lib/image/Picture.svelte).
   - GALLERY (Marco, 8 Dec) — an item with several images shows them one at
     a time in that place, as the article's gallery does large: beside the
@@ -42,8 +43,9 @@
 -->
 <script lang="ts" module>
   // The image's width on the screen: half the text's at most (a quarter
-  // of the screen; on Phone half) — the gallery's `first` too (+layout)
-  export const IMAGE_SIZES = '(max-width: 767px) 50vw, 25vw';
+  // of the screen; on Phone the text's, the whole screen less its margins)
+  // — the gallery's `first` too (+layout)
+  export const IMAGE_SIZES = '(max-width: 767px) 100vw, 25vw';
 </script>
 
 <script lang="ts">
@@ -308,6 +310,14 @@
     article {
       padding-left: 0;
       grid-template-columns: 100%;
+    }
+    /* Phone: the square box as wide as the text (the sides, Previous and
+       Next, are the swipe's there), so the space as tall as that */
+    .gallery {
+      aspect-ratio: max(1, var(--tallest));
+    }
+    .image {
+      width: calc(100cqw * min(1, var(--ratio)));
     }
   }
   /* Narrow and Phone: one under the other */

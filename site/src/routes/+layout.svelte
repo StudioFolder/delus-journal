@@ -139,11 +139,14 @@
   const overBand = $derived(side.now === 'band'); // (#lib/pointer/side.svelte.ts)
   onMount(watch);
 
-  // Phone: the section's name at the top of the page (not on pages with
-  // "Back"); Imprint and Privacy too
+  // Phone: the section's name at the top of the page; Imprint and Privacy
+  // too; under an issue (an article, the editors' note) the issue
+  // ("Issue 01", Marco, 8 Dec) — not on other pages with "Back" (a
+  // contributor's page). (On Narrow the Small band has "Back" in its
+  // place: there the issue's name is not shown, .on-small)
   const section = $derived(
     small
-      ? undefined
+      ? issue && issueLabel(issue.number)
       : (nav.find((item) => isActive(item.href))?.label ??
           legal.find((text) => isActive(`/${text.slug}/`))?.title)
   );
@@ -296,7 +299,6 @@
   class="stage"
   class:menu-open={menuOpen}
   class:band-away={away && !menuOpen}
-  class:has-section={section}
   class:flows
   class:is-live={live}
   data-tone={tone.current}
@@ -323,11 +325,10 @@
       {#if issue}<span class:shown={!overBand}>{issueLabel(issue.number)}</span>{/if}
     </a>
 
-    <!-- Phone only: the section's name, on the band, which extends down
-         under the header to hold it -->
+    <!-- Phone and Narrow: the section's name (on Phone on DELUS's line) -->
     {#key section}
       {#if section}
-        <p class="section fade" style:--i={0} out:leave|global>{section}</p>
+        <p class="section fade" class:on-small={small} style:--i={0} out:leave|global>{section}</p>
       {/if}
     {/key}
 
@@ -850,6 +851,10 @@
       font: var(--type-ui);
       white-space: nowrap;
     }
+    /* (the Small band: "Back" is there — no name) */
+    .section.on-small {
+      display: none;
+    }
     /* While the menu is open the name gives way, as on Phone */
     .stage.menu-open .section {
       opacity: 0;
@@ -898,9 +903,8 @@
 
   /* ---------- Mobile: the band becomes a header ---------- */
   @media (max-width: 767px) {
-    /* --sheet: where the page begins, under the band — the header, and on
-       a section's pages (About, Issues…) a line more for its name (its
-       line, then --pad: as DELUS in the header) */
+    /* --sheet: where the page begins, under the band — the header (the
+       section's name is on DELUS's line: no line more, 8 Dec) */
     .stage {
       --sheet: var(--header);
       /* The open menu's end, from the top of the screen: its items (from
@@ -908,9 +912,6 @@
          the tagline's line, --pad. The page's edge goes down to half the
          screen, or to here where that is lower (a short screen) */
       --menu-end: calc(var(--header) + 8 * var(--u) + var(--menu, 0px) + var(--pad));
-    }
-    .stage.has-section {
-      --sheet: calc(var(--header) + 2 * var(--u) + var(--pad));
     }
     /* Header bar across the top */
     .stage :global(.band-bg) {
@@ -1011,14 +1012,23 @@
       padding-top: calc(var(--sheet) + var(--pad));
       padding-bottom: calc(12 * var(--u));
     }
-    /* The section's name (About, Issues…) on the band, under DELUS, as a
-       menu item; while the menu is open it gives way to the menu */
+    /* The section's name (About, Issues… — under an issue, the issue) on
+       DELUS's line, 4 units after it (as the menu's items are apart; as
+       the tagline after DELUS in the footer), Marco, 8 Dec: an unseen
+       DELUS before it, in the same type, gives the place — it starts
+       where DELUS does. While the menu is open it gives way to the menu */
     .section {
       display: block;
       position: absolute;
-      top: var(--header);
+      top: calc(3 * var(--u)); /* as the footer: its line centred in the header */
       left: var(--pad);
       font: var(--type-ui);
+      white-space: nowrap;
+    }
+    .section::before {
+      content: 'DELUS';
+      visibility: hidden;
+      margin-right: calc(4 * var(--u));
     }
     .stage.menu-open .section {
       opacity: 0;

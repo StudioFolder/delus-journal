@@ -36,7 +36,8 @@
   half, third or two thirds; `start` begins a line. Thirds stand three a
   line where they fit (the form at least 540px wide), else two, and two
   thirds take the whole line; on a form narrower than 400px (Phone)
-  every field takes the whole line.
+  every field takes the whole line — but `pair`: two fields that share a
+  line there, half each (Name · Surname, Postcode · City: Marco, 8 Dec).
 -->
 <script lang="ts">
   import {untrack} from 'svelte';
@@ -56,6 +57,7 @@
     lowercase?: boolean;
     size?: 'whole' | 'half' | 'third' | 'twoThirds';
     start?: boolean; // begins a line
+    pair?: boolean; // on a narrow form (Phone), half a line, beside the other of its pair
     appear?: boolean; // fades in when it comes (a field shown only at times)
   };
   let {
@@ -71,6 +73,7 @@
     lowercase = false,
     size = 'half',
     start = false,
+    pair = false,
     appear = false,
     ...input
   }: Props = $props();
@@ -118,7 +121,7 @@
   }
 </script>
 
-<div class="field {size}" class:start class:fade={appear} class:now={appear} class:wrong={flagged}>
+<div class="field {size}" class:start class:pair class:fade={appear} class:now={appear} class:wrong={flagged}>
   <label class="label name" for={id}>{label}</label>
   <label class="line" for={id}>
     {#if options}
@@ -216,6 +219,12 @@
   @container (max-width: 399px) {
     .field {
       grid-column: 1 / -1;
+    }
+    .field.pair {
+      grid-column: auto / span 3;
+    }
+    .field.pair.start {
+      grid-column-start: 1;
     }
   }
 

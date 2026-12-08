@@ -339,6 +339,7 @@
       message={problem('name')}
       {submits}
       start
+      pair
       autocomplete="given-name"
       autocapitalize="words"
       spellcheck="false"
@@ -350,6 +351,7 @@
       bind:value={draft.surname}
       message={problem('surname')}
       {submits}
+      pair
       autocomplete="family-name"
       autocapitalize="words"
       spellcheck="false"
@@ -388,6 +390,7 @@
       {submits}
       size="third"
       start
+      pair
       autocomplete="postal-code"
       enterkeyhint="next"
     />
@@ -398,6 +401,7 @@
       message={problem('city')}
       {submits}
       size="third"
+      pair
       autocomplete="address-level2"
       autocapitalize="words"
       enterkeyhint="next"
@@ -630,10 +634,11 @@
     font: var(--type-ui);
   }
 
-  /* Phone: the amounts closer, so that they keep to one line */
+  /* Phone: the amounts and the tiers one a line, always (Marco, 8 Dec) */
   @media (max-width: 767px) {
     .choices.in-line {
-      column-gap: calc(3 * var(--u));
+      flex-direction: column;
+      align-items: start;
     }
   }
 
