@@ -135,11 +135,11 @@ export const richText = defineType({
   of: richMembers,
 })
 
-// The Imprint's text: as richText, and a row of logos (e.g. the funders',
-// under Funding) wherever the editors put it — only here, not in the
-// articles' editor.
-export const imprintText = defineType({
-  name: 'imprintText',
+// The text of About and the Imprint: as richText, and rows of logos (e.g.
+// the funders', under Funding) wherever the editors put them — only
+// there, not in the articles' editor.
+export const pageText = defineType({
+  name: 'pageText',
   title: 'Text',
   type: 'array',
   of: [...richMembers, defineArrayMember({type: 'logos'})],

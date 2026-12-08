@@ -48,7 +48,9 @@ const newsBlock = (b: NewsBlock) =>
       ? inline(b.quote)
       : 'heading' in b
         ? b.heading
-        : b.list.map(inline).join('\n');
+        : 'list' in b
+          ? b.list.map(inline).join('\n')
+          : ''; // (a row of logos: nothing to find)
 
 // The parts of a text, one per line; composed letters (é as one letter),
 // so that finding ignores accents letter by letter (find.ts)

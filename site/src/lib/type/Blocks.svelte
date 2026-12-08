@@ -10,13 +10,15 @@
   - a list: one item per line, each after an en dash, quiet, its text 3
     units in (wrapped lines too) — as a note's text after its number; a
     numbered list (Sanity: Numbered) the same, its numbers (1. 2. …)
-    in the dash's place.
+    in the dash's place;
+  - a row of logos (About; Logos.svelte).
   The blocks are placed by what holds them (a grid, one line — 4 units —
   between blocks).
 -->
 <script lang="ts">
   import type {NewsBlock} from '#lib/data/fixtures.ts';
   import Inlines from '#lib/article/Inlines.svelte';
+  import Logos from './Logos.svelte';
 
   let {blocks}: {blocks: NewsBlock[]} = $props();
 </script>
@@ -26,6 +28,8 @@
     <blockquote class="display"><Inlines parts={block.quote} /></blockquote>
   {:else if typeof block === 'object' && 'heading' in block}
     <h3 class="label">{block.heading}</h3>
+  {:else if typeof block === 'object' && 'logos' in block}
+    <Logos logos={block.logos} />
   {:else if typeof block === 'object' && 'list' in block}
     <svelte:element this={block.numbered ? 'ol' : 'ul'} class="display">
       {#each block.list as item, j (j)}

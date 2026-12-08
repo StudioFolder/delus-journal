@@ -8,13 +8,7 @@
   date over a news title).
   LAST UPDATED (Privacy): the day the page was last published in the CMS,
   as a last section, written by the site (November 13, 2026).
-  LOGOS (the Imprint's, e.g. the funders' under Funding; Marco, 8 Dec):
-  a row where the editors put it, in the place of a paragraph — each logo
-  as tall as a line of the text (4 units), a column apart, wrapping where
-  the row is too narrow; drawn in the ink from its file's shapes (as the
-  icons: a mask), so it follows the tone and the contrast. One with a link
-  turns quiet under the pointer, softly. Its name is read out.
-  Wireframe: each its box.
+  LOGOS: a row where the editors put it (#lib/type/Logos.svelte).
 -->
 <script lang="ts">
   import type {LegalPage} from '#lib/data/fixtures.ts';
@@ -23,7 +17,7 @@
   import {leave} from '#lib/motion/leave.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import {longDate} from '#lib/data/format.ts';
-  import {wire} from '#lib/image/wireframe.svelte.ts';
+  import Logos from '#lib/type/Logos.svelte';
 
   let {text}: {text: LegalPage} = $props();
 
@@ -46,19 +40,7 @@
         {#if section.heading}<h3 class="label">{section.heading}</h3>{/if}
         {#each section.paragraphs as paragraph, j (j)}
           {#if typeof paragraph === 'object' && 'logos' in paragraph}
-            <ul class="logos" class:wire={wire.on}>
-              {#each paragraph.logos as logo, k (k)}
-                <li style:--ratio={logo.ratio}>
-                  {#if logo.href}
-                    <a href={logo.href} target="_blank" rel="noopener" aria-label={logo.name}>
-                      <span class="logo" aria-hidden="true" style:--mask="url({logo.mask})"></span>
-                    </a>
-                  {:else}
-                    <span class="logo" role="img" aria-label={logo.name} style:--mask="url({logo.mask})"></span>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
+            <Logos logos={paragraph.logos} />
           {:else}
             <p class="display"><Inlines parts={paragraph} /></p>
           {/if}
@@ -91,35 +73,6 @@
   h3 {
     margin: 0;
     font-weight: inherit;
-  }
-  .logos {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc(2 * var(--u)) var(--col);
-  }
-  .logos li,
-  .logos a {
-    display: block;
-    height: calc(4 * var(--u));
-    aspect-ratio: var(--ratio);
-  }
-  .logo {
-    display: block;
-    height: 100%;
-    background: color-mix(in srgb, var(--ink-quiet) calc(var(--lit, 0) * 100%), var(--ink));
-    mask: var(--mask) center / contain no-repeat;
-    transition: --lit var(--hover);
-  }
-  .logos a:hover .logo,
-  .logos a:focus-visible .logo {
-    --lit: 1;
-  }
-  .wire .logo {
-    mask: none;
-    background: var(--band);
   }
   /* 2 units over its paragraph, as a label over its text (.labelled) */
   h3 {

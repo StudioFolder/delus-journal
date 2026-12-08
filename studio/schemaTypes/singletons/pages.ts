@@ -5,7 +5,12 @@ export const about = defineType({
   title: 'About',
   type: 'document',
   fields: [
-    defineField({name: 'text', title: 'Text', type: 'richText'}),
+    defineField({
+      name: 'text',
+      title: 'Text',
+      type: 'pageText',
+      description: 'For a row of logos: + → Logos.',
+    }),
     defineField({
       name: 'credits',
       title: 'Credits',
@@ -197,7 +202,7 @@ export const imprint = defineType({
     defineField({
       name: 'text',
       title: 'Text',
-      type: 'imprintText',
+      type: 'pageText',
       description:
         'Each section opens with a Heading (e.g. Published by, Contact, Rights). For a row of logos (e.g. under Funding): + → Logos.',
     }),

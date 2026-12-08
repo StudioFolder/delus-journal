@@ -53,6 +53,16 @@ const files = new Map<string, {url: string; size: number}>(
 const img = (image?: Doc) => (image?.asset?._ref ? images.get(image.asset._ref) : undefined);
 const ratioOf = (i: Img) => Math.round((i.width / i.height) * 1000) / 1000;
 
+// Logos (About, Imprint): their files (content.mjs) and what the editors gave
+const logoFiles = new Map<string, string>(((raw as Doc).logos ?? []).map((l: Doc) => [l._id, l.data]));
+const logosOf = (b: Doc): Logo[] =>
+  (b.items ?? []).flatMap((i: Doc) => {
+    const ref = i.image?.asset?._ref;
+    const mask = ref && logoFiles.get(ref);
+    const file = ref && images.get(ref);
+    return mask && file && i.name ? [{name: i.name, ...(i.link && {href: i.link}), mask, ratio: ratioOf(file)}] : [];
+  });
+
 // A contribution's spreads: each its image, its tiny copy (content.mjs
 // fetches them for the spreads only) and its hotspot
 const previews = new Map<string, string>(((raw as Doc).previews ?? []).map((p: Doc) => [p._id, p.lqip]));
@@ -168,6 +178,14 @@ function textOf(text: Pt): {body: Block[]; notes: Inline[][]} {
 function newsText(text: Pt): NewsBlock[] {
   const out: NewsBlock[] = [];
   for (const b of text ?? []) {
+    // a row of logos (Logos blocks one after the other: one row)
+    if (b._type === 'logos') {
+      const logos = logosOf(b);
+      const last = out.at(-1);
+      if (last && typeof last === 'object' && 'logos' in last) last.logos.push(...logos);
+      else if (logos.length) out.push({logos});
+      continue;
+    }
     if (b._type !== 'block') continue;
     const block = b as PtBlock;
     const parts = tidy(inlines(block));
@@ -307,38 +325,11 @@ function highlightOf(h: Doc): Highlight | undefined {
   return href?.length === 3 ? {_type: 'articleHighlight', issue: href[1], article: href[2]} : undefined;
 }
 
-// The Imprint's logos: their files (content.mjs) and what the editors gave
-const logoFiles = new Map<string, string>(((raw as Doc).logos ?? []).map((l: Doc) => [l._id, l.data]));
-const logosOf = (b: Doc): Logo[] =>
-  (b.items ?? []).flatMap((i: Doc) => {
-    const ref = i.image?.asset?._ref;
-    const mask = ref && logoFiles.get(ref);
-    const file = ref && images.get(ref);
-    return mask && file && i.name ? [{name: i.name, ...(i.link && {href: i.link}), mask, ratio: ratioOf(file)}] : [];
-  });
-
-// A legal text: as a news text, with the rows of logos where they stand
-function legalText(text: Pt): LegalPage['body'] {
-  const out: LegalPage['body'] = [];
-  let run: Doc[] = [];
-  const flush = () => void (out.push(...(newsText(run) as LegalPage['body'])), (run = []));
-  for (const b of text ?? []) {
-    if (b._type !== 'logos') run.push(b);
-    else {
-      flush();
-      const logos = logosOf(b);
-      if (logos.length) out.push({logos});
-    }
-  }
-  flush();
-  return out;
-}
-
 const legalOf = (d: Doc | undefined, slug: string): LegalPage | undefined =>
   d && {
     slug,
     title: d.title ?? '',
-    body: legalText(d.text),
+    body: newsText(d.text) as LegalPage['body'],
     ...(slug === 'privacy' && {updated: String(d._updatedAt).slice(0, 10)})
   };
 

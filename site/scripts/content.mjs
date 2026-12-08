@@ -5,7 +5,7 @@
 // for an image its pixels and whether it has a transparency) — and, for
 // the contributions' spreads only, the tiny blurred copy Sanity makes of
 // each image (its lqip: the Contributors page writes them into itself);
-// and the Imprint's logos themselves, as data addresses: the site draws
+// and the logos themselves (About, Imprint), as data addresses: the site draws
 // them as CSS masks, which a browser may only load from another site that
 // allows it (Sanity's image server doesn't) — written into the page, they
 // need no request (an SVG as it is; a PNG at 160 px high).
@@ -27,7 +27,7 @@ const query = `{
   "images": *[_type == "sanity.imageAsset"] | order(_id) {_id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "alpha": metadata.hasAlpha},
   "files": *[_type == "sanity.fileAsset"] | order(_id) {_id, url, size},
   "previews": *[_type == "sanity.imageAsset" && _id in *[_type == "issue" && !(_id in path("drafts.**"))].contributions[].spreads[].asset._ref] | order(_id) {_id, "lqip": metadata.lqip},
-  "logos": *[_type == "sanity.imageAsset" && _id in *[_type == "imprint" && !(_id in path("drafts.**"))].text[_type == "logos"].items[].image.asset._ref] | order(_id) {_id, url, extension}
+  "logos": *[_type == "sanity.imageAsset" && _id in *[_type in ["imprint", "about"] && !(_id in path("drafts.**"))].text[_type == "logos"].items[].image.asset._ref] | order(_id) {_id, url, extension}
 }`;
 const out = new URL('../src/lib/data/cms.generated.json', import.meta.url);
 
