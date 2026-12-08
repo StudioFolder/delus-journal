@@ -15,28 +15,30 @@
   - the text (Sanity's rich text): paragraphs, quotes, headings, lists —
     drawn by lib/type/Blocks.svelte, as the About text;
   - then an event's When and Where (Sanity: When, Where; when filled
-    in), each a block under its title, as a section of the About text
-    (the date above the title is the day the news was published, not
-    the event's);
+    in), each under its title, as a section of the About text — side by
+    side from Medium up, each half the text's width, a column apart;
+    one under the other on Narrow and Phone (Marco, 8 Dec) (the date
+    above the title is the day the news was published, not the event's);
   - IMAGE — the first image, under the title, centred on the text, with two
     lines below it. It fits a square box half as wide as the text: a
     horizontal image takes the box's width, a vertical one its height, so
     both weigh about the same. For now an empty frame in its proportions.
 -->
 <script lang="ts">
-  import type {NewsBlock, Post} from '#lib/data/fixtures.ts';
+  import type {Post} from '#lib/data/fixtures.ts';
   import {fullDate} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import Blocks from '#lib/type/Blocks.svelte';
 
   let {post}: {post: Post} = $props();
   const image = $derived(post.images?.[0]);
-  // The text, then When and Where, each under its title
-  const blocks = $derived<NewsBlock[]>([
-    ...(post.body ?? []),
-    ...(post.time ? [{heading: 'When'}, post.time] : []),
-    ...(post.place ? [{heading: 'Where'}, post.place] : [])
-  ]);
+  // When and Where, each under its title (an event's)
+  const facts = $derived(
+    [
+      {label: 'When', text: post.time},
+      {label: 'Where', text: post.place}
+    ].filter((f) => f.text)
+  );
 </script>
 
 <article data-slug={post.slug}>
@@ -47,7 +49,17 @@
   {#if image}
     <div class="image" role="img" aria-label="Image" style:--ratio={image.width / image.height}></div>
   {/if}
-  <Blocks {blocks} />
+  <Blocks blocks={post.body ?? []} />
+  {#if facts.length}
+    <dl class="facts">
+      {#each facts as fact (fact.label)}
+        <div>
+          <dt class="label">{fact.label}</dt>
+          <dd class="display"><Inlines parts={fact.text!} /></dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
 </article>
 
 <style>
@@ -70,6 +82,26 @@
     margin: 0;
     font-weight: inherit;
   }
+  /* When and Where: side by side, each half the text's width, a column
+     apart; each title 2 units over its text (as a heading, Blocks.svelte) */
+  .facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--col);
+  }
+  .facts div {
+    display: grid;
+    align-content: start;
+    gap: calc(2 * var(--u));
+  }
+  dt {
+    color: var(--ink-quiet);
+  }
+  dd {
+    margin: 0;
+    white-space: pre-line; /* a line break typed in the Studio, kept */
+  }
   /* Inside a square box half the text's width: the width is the box's for
      a horizontal image, less for a vertical one (--ratio = width / height) */
   .image {
@@ -84,6 +116,13 @@
     article {
       padding-left: 0;
       grid-template-columns: 100%;
+    }
+  }
+  /* Narrow and Phone: one under the other */
+  @media (max-width: 1199px) {
+    .facts {
+      grid-template-columns: 100%;
+      row-gap: calc(4 * var(--u));
     }
   }
 </style>
