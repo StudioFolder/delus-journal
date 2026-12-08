@@ -13,7 +13,8 @@
   in the CMS): its title (quiet small capitals, as a heading of the
   text) over a row of logos (lib/type/Logos.svelte), at the bottom of the
   text's column, the logos standing on the footer's line (the baseline
-  of DELUS). It stays there: a text longer than the screen scrolls under
+  of DELUS), the title level with the newsletter's title on the band
+  (Marco, 8 Dec, afternoon). It stays there: a text longer than the screen scrolls under
   it, fading out over the 4 units above it (as the Support form under
   its line).
 
@@ -134,6 +135,20 @@
   }
   .at-bottom :global(.logos) {
     align-items: flex-end;
+  }
+  /* Its title level with the newsletter's (Newsletter.svelte: the same
+     type; above the footer's room, the field — 3 units, 1 under it, its
+     1px line — and 1 unit between them), however tall the logos; the
+     section reaches 4 units above it, for the fade */
+  .at-bottom {
+    display: grid;
+    align-content: end;
+    min-height: calc(var(--foot-room) + 5 * var(--u) + 1px + 2 * var(--u) + 4 * var(--u));
+  }
+  .at-bottom h3 {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--foot-room) + 5 * var(--u) + 1px);
   }
 
   @media (max-width: 767px) {

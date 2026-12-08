@@ -39,6 +39,20 @@
   reader, or under a link about to be followed; the bar stops where it
   is and goes on from there.
 
+  ROOM (8 Dec, Marco) — statement and highlight are two layers, one at the
+  top of the band, one at its bottom: where the window is too short (or
+  too narrow: more lines) for both, they would overlap. So, on desktop:
+    1. the highlight's text takes only the room left under the statement,
+       with 5 units of air between them: cut at a whole line, fading out
+       over its last 4 units (as the band's content where it is cut);
+    2. where fewer than 2 lines would be left, the statement gives way
+       instead: it fades out while that highlight is on view (with the
+       highlight it replaces), and the highlight's text takes the band,
+       still cut if even that is not enough.
+  Where everything fits, nothing of this applies: the page is as before.
+  Every highlight's whole text is measured in an unseen copy (`measure`),
+  so the room is known before it is shown.
+
   MOBILE — one column that scrolls in the ordinary way, under the header:
   the statement, then every highlight in turn (label, text, image). No
   steps and no fades between highlights; the intro plays the same way,
@@ -149,10 +163,12 @@
     if (innerWidth < 768) return false; // mobile shows them all, one after another: no steps
     swapping = true;
     hidden = true;
+    if (rooms[next]?.away) away = true; // (fades out with the highlight it replaces)
     const out = time('--fade-out-time');
     after(out, () => {
       at = next;
       hidden = false;
+      away = !!rooms[next]?.away; // (comes back with the new one)
     });
     after(out + time('--fade-time'), () => (swapping = false));
     return true;
@@ -188,6 +204,56 @@
 
   const playing = $derived(phase === 'words' || phase === 'rising');
   const below = $derived(phase === 'waiting' || phase === 'words'); // before the rise
+
+  // ---------- Room (see ROOM above) ----------
+  type Room = {limit?: number; away?: boolean}; // the text's height (px), cut · the statement gives way
+  let rooms = $state<Room[]>([]); // one per highlight; none on mobile
+  let away = $state(false); // the statement has given way
+  let highlight: HTMLElement;
+  let text: HTMLElement;
+  const copies: HTMLElement[] = []; // each highlight's whole text, unseen
+  const room = $derived(rooms[at] ?? {});
+
+  function measure() {
+    if (left) return;
+    if (innerWidth < 768) {
+      rooms = [];
+      away = false;
+      return;
+    }
+    const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 8;
+    const top = column.parentElement!; // the statement's panel
+    const bottom = highlight.parentElement!; // the highlight's panel
+    // where the statement starts, where the highlight ends (the panels: they
+    // don't move up or down, the intro moves what is inside them)
+    const start = top.getBoundingClientRect().top + parseFloat(getComputedStyle(top).paddingTop);
+    const end = bottom.getBoundingClientRect().bottom - parseFloat(getComputedStyle(bottom).paddingBottom);
+    const line = parseFloat(getComputedStyle(text).lineHeight);
+    const labels = highlight.offsetHeight - text.offsetHeight; // the labels and the gap under them
+    const under = end - (start + statement.offsetHeight + 5 * u) - labels; // the room under the statement
+    const all = end - start - labels; // the whole band
+    const fits = (height: number, space: number) => height <= space + 1;
+    rooms = copies.map((copy): Room => {
+      const height = copy.offsetHeight;
+      if (fits(height, under)) return {};
+      const lines = Math.floor(under / line);
+      if (lines >= 2) return {limit: lines * line};
+      return fits(height, all) ? {away: true} : {away: true, limit: Math.max(1, Math.floor(all / line)) * line};
+    });
+    if (!swapping) away = !!rooms[at]?.away;
+  }
+
+  $effect(() => {
+    let ready = false;
+    document.fonts.ready.then(() => {
+      ready = true;
+      measure();
+    });
+    const observer = new ResizeObserver(() => ready && measure());
+    for (const node of [column.parentElement!, highlight.parentElement!, statement, copies[0]?.parentElement])
+      if (node) observer.observe(node);
+    return () => observer.disconnect();
+  });
 </script>
 
 <svelte:window {onwheel} {onkeydown} {ontouchstart} {ontouchend} />
@@ -261,6 +327,7 @@
   <!-- (pointing at it, or the keyboard in it, only holds the time: not an interaction) -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
+    bind:this={highlight}
     {onpointerenter}
     {onpointerleave}
     {onfocusin}
@@ -275,7 +342,20 @@
     out:leave|global
   >
     {@render labels(highlights[at].tags)}
-    <p class="display"><Inlines parts={highlights[at].text} /></p>
+    <p
+      bind:this={text}
+      class="display"
+      class:cut={!!room.limit}
+      style:max-height={room.limit ? `${room.limit}px` : undefined}
+    >
+      <Inlines parts={highlights[at].text} />
+    </p>
+    <!-- Every highlight's whole text, unseen: its height (ROOM) -->
+    <div class="measure" aria-hidden="true" inert>
+      {#each highlights as each, n}
+        <p bind:this={copies[n]} class="display"><Inlines parts={each.text} /></p>
+      {/each}
+    </div>
   </div>
 </Panel>
 
@@ -288,6 +368,8 @@
     class:fade={phase === 'done'}
     class:is-waiting={phase === 'waiting'}
     class:is-rising={phase === 'rising'}
+    class:is-hidden={(phase === 'rising' || phase === 'done') && away}
+    class:now={swapping}
     style:transform={below ? `translateY(${drop}px)` : undefined}
     out:leave|global
   >
@@ -344,6 +426,25 @@
       --lit: 1;
     }
   }
+  /* ROOM: a text cut to the room left — at a whole line, fading out over
+     its last 4 units (as the band's content where it is cut) */
+  .highlight {
+    position: relative; /* holds the unseen copies */
+  }
+  .highlight .cut {
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 4 * var(--u)), transparent);
+  }
+  .measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
   /* The label and Buy: apart as the items of the menu (as on an issue's page) */
   .tags {
     display: flex;
@@ -367,6 +468,14 @@
   }
   .highlights {
     transition: opacity var(--rise);
+  }
+  /* ROOM: where the first highlight needs the statement to give way, it
+     fades out as the rise begins, before the highlight is seen */
+  .column.is-rising.is-hidden {
+    opacity: 0;
+    transition:
+      transform var(--rise),
+      opacity var(--fade-out-time) ease 0s;
   }
   .word {
     animation: word-in var(--word-time) ease-in-out both;
