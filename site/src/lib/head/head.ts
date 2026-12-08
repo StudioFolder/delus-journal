@@ -9,8 +9,11 @@
  *   its own from its `load`: `title` and, if it has one, `description`
  *   (its abstract or first paragraph). So a new issue, article or news
  *   item in the CMS has its head without anything to add here.
- * - Anything else: the site's own (the journal's name; the statement of
- *   the home page).
+ * - A section's description comes from its `load` too: the editors' (the
+ *   CMS), else the site's own (descriptions.server.ts).
+ * - Anything else: the site's own (the journal's name; the site's
+ *   description).
+ * - `unlisted`: the pages search engines are asked to leave out.
  */
 import type {Block, Inline} from '#lib/data/fixtures.ts';
 import {plain} from '#lib/data/format.ts';
@@ -26,6 +29,15 @@ export const sections: Record<string, string> = {
   '/(legal)/imprint': 'Imprint',
   '/(legal)/privacy': 'Privacy'
 };
+
+/**
+ * The pages kept out of search engines (`noindex`, and no canonical
+ * address), by route: the search — its results are not a page to find —
+ * and the pages still empty, Shop and a contributor's own. Take a page
+ * off this list once it is built, and add it to the sitemap
+ * (routes/sitemap.xml).
+ */
+export const unlisted = new Set(['/search', '/shop', '/contributors/[slug]']);
 
 /** The site's own title, and a page's: "Chasing Water — DELUS" */
 export const pageTitle = (name?: string, tagline = '') => (name ? `${name} — DELUS` : `DELUS — ${tagline}`);

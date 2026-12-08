@@ -63,7 +63,11 @@ export type Inline = string | {em: string} | {link: string; href: string} | {not
 // asset; drawn by #lib/image/Picture.svelte, inside its box)
 // `alpha`: the image has a transparency (a cut-out, as Embroidered
 // Waterscapes' three): its box draws nothing behind it (Picture.svelte)
-export type Img = {url: string; width: number; height: number; alpha?: boolean};
+// `alt`: what the image shows (Sanity: the Alternative text of the figure
+// or cover it is the file of) — written on the image itself by
+// Picture.svelte, for search engines; those who can't see it hear the
+// name of what holds it (a figure's button, a cover's link)
+export type Img = {url: string; width: number; height: number; alpha?: boolean; alt?: string};
 // A scan of a spread of a piece in print, shown full screen behind the
 // Contributors list while the pointer is on its people's names (CMS: the
 // contribution's Spreads, one of them at random). `preview`: a tiny blurred copy of it (Sanity's
@@ -803,6 +807,12 @@ const localHome = {
   ] satisfies Highlight[] as Highlight[]
 };
 export const home = cms?.home ?? localHome;
+
+// What the editors wrote for search engines and shared links (Sanity: Home
+// and Settings → Search & sharing): the site's description and each
+// section's — only those filled in; what stands in for an empty one is in
+// #lib/head/descriptions.server.ts
+export const seo: {description: string; sections: Record<string, string>} = cms?.seo ?? {description: '', sections: {}};
 
 // The people of a contribution, in their order (a slug without an
 // entry stands for itself)

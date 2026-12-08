@@ -16,6 +16,12 @@
   - `first`: the `sizes` of a smaller copy of the same image already on
     the page (a figure's miniature, when the figure opens large): that
     copy is drawn at once, under the full one, so the box is never empty.
+  - Its `alt` is what the image shows, as the CMS says it (`image.alt`:
+    the Alternative text of its figure or cover) — for search engines.
+    Whoever places a Picture names it for those who can't see it (the
+    `aria-label` of the button, link or box around it, which is what is
+    read out), or hides it (`aria-hidden`). `alt`: another text than the
+    image's own.
   - `eager`: asked for at once and before the others (the image a page
     opens on: the home's highlight, an issue's cover) — every other image
     waits until it is near the screen.
@@ -49,9 +55,10 @@
     image,
     sizes,
     first,
-    alt = '',
+    alt,
     eager = false
   }: {image?: Img; sizes: string; first?: string; alt?: string; eager?: boolean} = $props();
+  const shows = $derived(alt ?? image?.alt ?? '');
 
   // (the widths asked of the image server, and an SVG loaded as it is: address.ts)
   const set = $derived.by(() => {
@@ -84,7 +91,7 @@
     {src}
     srcset={set}
     {sizes}
-    {alt}
+    alt={shows}
     width={image.width}
     height={image.height}
     loading={eager ? 'eager' : 'lazy'}

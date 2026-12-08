@@ -5,15 +5,15 @@
 // `load` (+layout.ts) — a file and not a server `load`, so that the page
 // shown for an address that doesn't exist (404.html) can read it too.
 import {json} from '@sveltejs/kit';
-import {home, issues, legal, site} from '#lib/data/fixtures.ts';
-import {brief} from '#lib/head/head.ts';
+import {issues, legal, site} from '#lib/data/fixtures.ts';
+import {described} from '#lib/head/descriptions.server.ts';
 
 export const prerender = true;
 
 const whole = {
   tagline: site.tagline,
   url: site.url,
-  description: brief(home.statement) ?? '',
+  description: described,
   issues: issues.map(({slug, number}) => ({slug, number})),
   legal: legal.map(({slug, title}) => ({slug, title}))
 };

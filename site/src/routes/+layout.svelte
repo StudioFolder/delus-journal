@@ -40,7 +40,7 @@
   import {ready} from '#lib/search/keyboard.ts';
   import * as wireframe from '#lib/image/wireframe.svelte.ts';
   import {side, watch} from '#lib/pointer/side.svelte.ts';
-  import {pageTitle, sections} from '#lib/head/head.ts';
+  import {pageTitle, sections, unlisted} from '#lib/head/head.ts';
   import {issueLabel} from '#lib/data/format.ts';
 
   // (`data.site`: the few things every page needs from the contents — +layout.ts)
@@ -62,7 +62,9 @@
     ),
     description: (!page.error && page.data.description) || site.description,
     url: `${site.url}${page.url.pathname}`,
-    type: page.data.contribution ? 'article' : 'website'
+    type: page.data.contribution ? 'article' : 'website',
+    // (a page search engines are asked to leave out: head.ts)
+    unlisted: unlisted.has(page.route.id ?? '')
   });
 
   // The menu. Home has no item: "DELUS" in the footer leads there.
@@ -277,7 +279,8 @@
 <svelte:head>
   <title>{head.title}</title>
   <meta name="description" content={head.description} />
-  {#if !page.error}<link rel="canonical" href={head.url} />{/if}
+  {#if !page.error && !head.unlisted}<link rel="canonical" href={head.url} />{/if}
+  {#if head.unlisted}<meta name="robots" content="noindex" />{/if}
   <meta property="og:site_name" content="DELUS" />
   <meta property="og:title" content={head.title} />
   <meta property="og:description" content={head.description} />

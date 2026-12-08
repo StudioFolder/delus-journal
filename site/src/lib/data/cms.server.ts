@@ -52,6 +52,12 @@ const files = new Map<string, {url: string; size: number}>(
 );
 const img = (image?: Doc) => (image?.asset?._ref ? images.get(image.asset._ref) : undefined);
 const ratioOf = (i: Img) => Math.round((i.width / i.height) * 1000) / 1000;
+// (the file of a figure or of a cover, with what it shows: its Alternative text)
+const shown = (image?: Doc): Img | undefined => {
+  const file = img(image);
+  const alt = typeof image?.alt === 'string' ? image.alt.trim() : '';
+  return file && alt ? {...file, alt} : file;
+};
 
 // Logos (About, Imprint): their files (content.mjs) and what the editors gave
 const logoFiles = new Map<string, string>(((raw as Doc).logos ?? []).map((l: Doc) => [l._id, l.data]));
@@ -183,7 +189,7 @@ const plain = (block: PtBlock) => quotes((block.children ?? []).map((s) => s.tex
 
 // An image in a text
 function figureOf(f: Doc): Figure | undefined {
-  const image = img(f);
+  const image = shown(f);
   if (!image) return undefined; // (an image without its file: nothing to show)
   return {
     ...(f.label && {label: f.label}),
@@ -281,7 +287,7 @@ function contributionOf(c: Doc): Contribution {
     slug: c.slug.current,
     people: (c.people ?? []).map((r: Doc) => personSlug.get(r._ref) ?? r._ref),
     ...((c.kind === 'photoEssay' || c.kind === 'conversation') && {kind: c.kind}),
-    ...(img(c.cover) && {cover: img(c.cover)}),
+    ...(shown(c.cover) && {cover: shown(c.cover)}),
     ...(c.spreads?.length && {spreads: (c.spreads as Doc[]).map(spreadOf).filter(Boolean) as Spread[]}),
     ...(page && {page}),
     ...(pdf && {pdf: pdf.url, pdfSize: pdf.size}),
@@ -305,13 +311,13 @@ function issueOf(i: Doc): Issue {
     title: quoted(i.title),
     date: i.season ?? '',
     abstract: simple(i.abstract) ?? '',
-    ...(img(i.cover) && {cover: img(i.cover)}),
+    ...(shown(i.cover) && {cover: shown(i.cover)}),
     ...(e && {
       editorial: {
         ...(page && {page}),
         ...(e.doi && {doi: e.doi}),
         ...(editorial && {body: editorial.body, notes: editorial.notes}),
-        ...(img(e.cover) && {cover: img(e.cover)}),
+        ...(shown(e.cover) && {cover: shown(e.cover)}),
         ...(notePdf && {pdf: notePdf.url, pdfSize: notePdf.size})
       }
     }),
@@ -464,6 +470,17 @@ export const cms = issueDocs.length
         statement: (settings?.statement ?? '') as string,
         highlights: (settings?.highlights ?? []).map(highlightOf).filter(Boolean) as Highlight[]
       },
-      tagline: (settings?.footer ?? '') as string
+      tagline: (settings?.footer ?? '') as string,
+      // What the site and its sections say of themselves in a search
+      // engine's result and in a link shared (Home and Settings → Search &
+      // sharing): only the fields filled in (#lib/head/descriptions.server.ts)
+      seo: {
+        description: typeof settings?.seo?.description === 'string' ? settings.seo.description.trim() : '',
+        sections: Object.fromEntries(
+          Object.entries((settings?.seo?.sections ?? {}) as Doc).flatMap(([section, text]) =>
+            typeof text === 'string' && text.trim() && !section.startsWith('_') ? [[section, text.trim()]] : []
+          )
+        ) as Record<string, string>
+      }
     }
   : undefined;

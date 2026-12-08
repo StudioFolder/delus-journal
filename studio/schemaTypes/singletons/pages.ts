@@ -342,10 +342,46 @@ export const siteSettings = defineType({
       name: 'seo',
       title: 'Search & sharing',
       type: 'object',
+      description:
+        'What search engines and shared links show under a page’s title. Never shown on the site itself.',
       fields: [
         defineField({name: 'title', title: 'Site title', type: 'string'}),
-        defineField({name: 'description', title: 'Description', type: 'text', rows: 3}),
+        defineField({
+          name: 'description',
+          title: 'Description',
+          type: 'text',
+          rows: 3,
+          description:
+            'The site as a whole (the home page). One or two sentences, up to about 155 characters. Empty: the opening of the homepage statement.',
+          validation: (r) => r.max(160).warning('Longer than 160 characters: it will be cut at a word’s end'),
+        }),
         defineField({name: 'image', title: 'Sharing image', type: 'image'}),
+        defineField({
+          name: 'sections',
+          title: 'Descriptions of the sections',
+          type: 'object',
+          description:
+            'One for each section’s page: one or two sentences, up to about 155 characters. Empty: the site’s own text. (An issue, an article and a news item take theirs from their abstract or opening.)',
+          fields: (
+            [
+              ['about', 'About'],
+              ['issues', 'Issues'],
+              ['contributors', 'Contributors'],
+              ['events', 'What’s On'],
+              ['support', 'Support'],
+              ['imprint', 'Imprint'],
+              ['privacy', 'Privacy'],
+            ] as const
+          ).map(([name, title]) =>
+            defineField({
+              name,
+              title,
+              type: 'text',
+              rows: 2,
+              validation: (r) => r.max(160).warning('Longer than 160 characters: it will be cut at a word’s end'),
+            }),
+          ),
+        }),
       ],
     }),
   ],

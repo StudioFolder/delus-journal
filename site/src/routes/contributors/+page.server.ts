@@ -7,6 +7,7 @@
 // that article, one of which is shown behind the list while their name is
 // pointed at (`place`: where they are among its people)
 import {articleOf, issues, people} from '#lib/data/fixtures.ts';
+import {describe} from '#lib/head/descriptions.server.ts';
 
 export const load = () => {
   const out = new Set(issues.filter((x) => !x.publication.forthcoming).map((x) => x.number));
@@ -22,6 +23,7 @@ export const load = () => {
           place: Math.max(0, article?.contribution.people.indexOf(person.slug) ?? 0)
         };
       })
-      .filter((person) => person.issues.length)
+      .filter((person) => person.issues.length),
+    description: describe('contributors')
   };
 };
