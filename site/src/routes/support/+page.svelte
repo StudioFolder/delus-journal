@@ -22,10 +22,17 @@
   lead straight to either.
 
   PHONE — one column under the header: the text, the three entries, the
-  form.
+  form. Nothing under the entries until one is chosen (Marco, 8 Dec): no
+  entry lit, no view (unless the address names one: /support/#sponsor);
+  chosen, its view fades in under them and, where the entries are lower
+  down the screen, the page scrolls them up to its top, so what was
+  chosen is in sight. (Before, the view was always there, mostly below
+  the screen's edge: choosing changed it out of sight.)
 -->
 <script lang="ts">
-  import {onMount, untrack} from 'svelte';
+  import {onMount, tick, untrack} from 'svelte';
+  import {MediaQuery} from 'svelte/reactivity';
+  import {still} from '#lib/motion/still.ts';
   import {page} from '$app/state';
   import {replaceState} from '$app/navigation';
   import Panel from '#lib/grid/Panel.svelte';
@@ -67,21 +74,39 @@
   let column: HTMLElement;
   let thanks = $state<HTMLElement>();
   let complete = $state(false); // everything filled in
+  // Phone: an entry chosen (or named by the address) — until then nothing
+  // under the entries and none lit (`unpicked`: the CSS, so that the page
+  // is so from its first paint; the other screens always show a view)
+  const phone = new MediaQuery('(max-width: 767px)');
+  let picked = $state(false);
+  const lit = (t: Tab) => tab === t && (picked || !phone.current);
+  let entries = $state<HTMLElement>(); // Phone's entries
 
   onMount(() => {
     reset();
     const at = tabs.find((t) => location.hash === HASH[t]);
     if (!at) return;
+    picked = true;
     tab = shown = at;
     if (at !== 'sponsors') draft.kind = at;
   });
 
-  function choose(to: Tab) {
+  async function choose(to: Tab) {
     sent = false;
     reset();
+    if (phone.current && !picked) switched = true; // (it appears at once, not after the band's move)
+    picked = true;
     tab = to;
     if (to !== 'sponsors') draft.kind = to;
     replaceState(HASH[to], page.state);
+    // Phone: the entries up to the top of the screen (their scroll margin,
+    // --pad, under it: the header goes away as the page scrolls down), if
+    // they are lower
+    if (!phone.current || !entries) return;
+    await tick();
+    const list = entries.querySelector('.tabs') as HTMLElement;
+    const by = list.getBoundingClientRect().top - parseFloat(getComputedStyle(list).scrollMarginTop);
+    if (by > 1) column.scrollBy({top: by, behavior: still() ? 'auto' : 'smooth'});
   }
 
   $effect(() => {
@@ -109,10 +134,10 @@
 </script>
 
 {#snippet choice(start: number)}
-  <ul class="tabs">
+  <ul class="tabs" class:unpicked={!picked}>
     {#each tabs as t, i (t)}
       <li class="hover fade" class:active={tab === t} style:--i={start + i} out:leave|global>
-        <button type="button" aria-pressed={tab === t} onclick={() => choose(t)}>
+        <button type="button" aria-pressed={lit(t)} onclick={() => choose(t)}>
           <span class="title">{titleOf(t)}</span>
           {#if subtitleOf(t)}<span class="by"><Inlines parts={subtitleOf(t)} /></span>{/if}
         </button>
@@ -137,10 +162,10 @@
       <div class="blocks fade" style:--i={0} out:leave|global>
         <Blocks blocks={support.text} />
       </div>
-      {@render choice(1)}
+      <div class="entries" bind:this={entries}>{@render choice(1)}</div>
     </div>
 
-    <div class="view fade" class:now={switched} class:is-hidden={hidden} style:--i={3} out:leave|global>
+    <div class="view fade" class:unpicked={!picked} class:now={switched} class:is-hidden={hidden} style:--i={3} out:leave|global>
       {#if shown === 'thanks'}
         <div class="blocks" tabindex="-1" bind:this={thanks}>
           <Blocks blocks={support.thanks} />
@@ -354,6 +379,16 @@
     }
     .view {
       width: 100%;
+    }
+    /* Nothing chosen yet: no view, no entry lit */
+    .view.unpicked {
+      display: none;
+    }
+    .tabs.unpicked li.active {
+      --lit: 0;
+    }
+    .entries .tabs {
+      scroll-margin-top: var(--pad);
     }
   }
 </style>
