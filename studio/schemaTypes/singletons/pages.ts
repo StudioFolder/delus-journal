@@ -232,6 +232,14 @@ export const privacy = defineType({
   preview: {prepare: () => ({title: 'Privacy'})},
 })
 
+// A highlight's own text, shown on the home page instead of the abstract
+// of its issue or article (8 Dec)
+const shorterText = {
+  title: 'Shorter text',
+  type: 'simpleText',
+  description: 'Optional: shown on the home page instead of the abstract. Leave empty to show the abstract.',
+} as const
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Home and Settings',
@@ -243,6 +251,8 @@ export const siteSettings = defineType({
     // or an article (picked inside its issue, as for a link). The site
     // shows each kind with its own block: an issue its number with Buy
     // (from its Publisher’s link) or "forthcoming", and its abstract.
+    // An issue or an article can have a Shorter text of its own, shown
+    // instead of its abstract (8 Dec, Marco).
     defineField({
       name: 'highlights',
       title: 'Highlights',
@@ -251,7 +261,29 @@ export const siteSettings = defineType({
         'What the home page shows, one at a time, in this order: up to five. Only issues, news and articles can be highlights.',
       validation: (r) => r.max(5).error('Up to five highlights'),
       of: [
-        defineArrayMember({type: 'reference', name: 'issueHighlight', title: 'Issue', to: [{type: 'issue'}]}),
+        defineArrayMember({
+          type: 'object',
+          name: 'issueHighlight',
+          title: 'Issue',
+          fields: [
+            defineField({
+              name: 'issue',
+              title: 'Issue',
+              type: 'reference',
+              to: [{type: 'issue'}],
+              validation: (r) => r.required().error('Choose an issue'),
+            }),
+            defineField({name: 'text', ...shorterText}),
+          ],
+          preview: {
+            select: {number: 'issue.number', title: 'issue.title', season: 'issue.season', media: 'issue.cover'},
+            prepare: ({number, title, season, media}) => ({
+              title: number === undefined ? 'Issue' : `Issue ${String(number).padStart(2, '0')} — ${title ?? ''}`,
+              subtitle: season,
+              media,
+            }),
+          },
+        }),
         defineArrayMember({type: 'reference', name: 'newsHighlight', title: 'News', to: [{type: 'post'}]}),
         defineArrayMember({
           type: 'object',
@@ -269,6 +301,7 @@ export const siteSettings = defineType({
                     : 'Choose an article (for a whole issue, add an Issue instead)'
                 ),
             }),
+            defineField({name: 'text', ...shorterText}),
           ],
           preview: {
             select: {

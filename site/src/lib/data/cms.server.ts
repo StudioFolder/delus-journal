@@ -371,16 +371,20 @@ function postOf(p: Doc): Post {
 
 function highlightOf(h: Doc): Highlight | undefined {
   const issue = (ref?: string) => issueDocs.find((i) => i._id === ref)?.slug.current;
+  // its own text, in place of the abstract (an issue's, an article's: 8 Dec)
+  const text = simple(h.text);
+  const own = text ? {text} : {};
   if (h._type === 'issueHighlight') {
-    const slug = issue(h._ref);
-    return slug ? {_type: 'issueHighlight', issue: slug} : undefined;
+    // (`h._ref`: until 8 Dec an issue highlight was the bare reference)
+    const slug = issue(h.issue?._ref ?? h._ref);
+    return slug ? {_type: 'issueHighlight', issue: slug, ...own} : undefined;
   }
   if (h._type === 'newsHighlight') {
     const post = docs.find((d) => d._id === h._ref)?.slug?.current;
     return post ? {_type: 'newsHighlight', post} : undefined;
   }
   const href = articleHref(h.article)?.split('/').filter(Boolean); // ['issues', issue, article]
-  return href?.length === 3 ? {_type: 'articleHighlight', issue: href[1], article: href[2]} : undefined;
+  return href?.length === 3 ? {_type: 'articleHighlight', issue: href[1], article: href[2], ...own} : undefined;
 }
 
 const legalOf = (d: Doc | undefined, slug: string): LegalPage | undefined =>

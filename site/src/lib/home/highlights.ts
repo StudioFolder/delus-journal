@@ -7,6 +7,8 @@
 // - article: Read, then From Issue 01 (where it comes from); its abstract
 //   (its title where it has none, as an editors' note);
 // - news: its category, then its date (12.11.2026); its title.
+// An issue or an article can have a shorter text of its own, chosen with
+// it in the CMS (`text`, 8 Dec): shown instead of its abstract.
 // Its image is a link to it (`href`; `name`: for those who can't see it).
 // The image (`image`): an article's is its entry image, as on its issue's
 // page (its Cover image in the CMS, else its first figure with a file:
@@ -56,7 +58,7 @@ export function shown(highlight: Highlight): Shown {
       return {
         kind: 'article',
         tags: [{text: 'Read'}, from],
-        text: editorialTitle,
+        text: highlight.text ?? editorialTitle,
         href: editorialHref(issue),
         name: editorialTitle,
         image: pictured(entryImage(issue, 0))
@@ -66,7 +68,7 @@ export function shown(highlight: Highlight): Shown {
     return {
       kind: 'article',
       tags: [{text: 'Read'}, from],
-      text: contribution?.abstract ?? contribution?.title ?? '',
+      text: highlight.text ?? contribution?.abstract ?? contribution?.title ?? '',
       href: contribution && articleHref(issue, contribution),
       name: contribution?.title,
       image: contribution && pictured(entryImage(issue, place + 1))
@@ -83,7 +85,7 @@ export function shown(highlight: Highlight): Shown {
           ? [{text: 'forthcoming', em: true}]
           : [])
     ],
-    text: issue.abstract,
+    text: highlight.text ?? issue.abstract,
     image: issue.cover && {ratio: Math.round((issue.cover.width / issue.cover.height) * 1000) / 1000, image: issue.cover},
     href: `/issues/${issue.slug}/`,
     name: `${number.text}, ${issue.title}`

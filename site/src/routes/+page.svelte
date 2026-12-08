@@ -19,7 +19,8 @@
     in that box, as the entries on an issue's page (24 Nov). Without one,
     the box stays empty. It is a link to the highlight's content
     (an issue, an article, a news item), lit under the pointer as every
-    image that is a link. It follows the band: when the band
+    image that is a link; over it the pointer is the word Read (use:word,
+    #lib/pointer — 8 Dec). It follows the band: when the band
     shrinks, the image moves to the middle of the larger space.
 
   HIGHLIGHTS — the home page shows a series of them, one at a time
@@ -70,6 +71,8 @@
   import type {Tag} from '#lib/home/highlights.ts';
   import {opens} from '#lib/type/links.ts';
   import Picture from '#lib/image/Picture.svelte';
+  import PointerWord from '#lib/pointer/PointerWord.svelte';
+  import {word} from '#lib/pointer/word.svelte.ts';
 
   // How wide the image is on the screen (Picture: which file to ask for):
   // the cover's box, 13 columns of 36; on mobile the column
@@ -232,12 +235,15 @@
     {onpointerleave}
     {onfocusin}
     {onfocusout}
+    use:word={'Read'}
     out:leave|global
   >
     <!-- (a new Picture for each highlight: it fades in once its own file has arrived) -->
     {#key at}<Picture image={highlights[at].image?.image} sizes={SIZES} eager />{/key}
   </a>
 </Panel>
+
+<PointerWord />
 
 {#if highlights.length > 1}
   <Dots

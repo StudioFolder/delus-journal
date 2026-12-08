@@ -486,11 +486,12 @@ export const people = cms?.people ?? localPeople;
 // A highlight of the home page, shaped as in the CMS: a reference to an
 // issue or to a post (here their slugs), or an article picked inside its
 // issue (`article`: the contribution — its slug here, its key in the CMS
-// — or 'editorial' for the editors' note)
+// — or 'editorial' for the editors' note). `text`: an issue's or an
+// article's own shorter text, shown instead of its abstract (8 Dec).
 export type Highlight =
-  | {_type: 'issueHighlight'; issue: string}
+  | {_type: 'issueHighlight'; issue: string; text?: string | Inline[]}
   | {_type: 'newsHighlight'; post: string}
-  | {_type: 'articleHighlight'; issue: string; article: string};
+  | {_type: 'articleHighlight'; issue: string; article: string; text?: string | Inline[]};
 
 // A block of a news text (and of the About text), shaped as Sanity's rich
 // text — drawn by lib/type/Blocks.svelte: a paragraph
