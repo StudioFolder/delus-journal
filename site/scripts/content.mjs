@@ -2,7 +2,9 @@
 // src/lib/data/cms.generated.json, as the CMS has them: the issues (with
 // their contributions), the people, the news, About, Imprint, Privacy and
 // Site settings; and the images and files they use (address, size, and
-// for an image its pixels and whether it has a transparency).
+// for an image its pixels and whether it has a transparency) — and, for
+// the contributions' spreads only, the tiny blurred copy Sanity makes of
+// each image (its lqip: the Contributors page writes them into itself).
 // src/lib/data/cms.server.ts turns them into the site's shapes.
 //
 // Run before every build and every `npm run dev` (package.json:
@@ -19,7 +21,8 @@ const TYPES = ['issue', 'person', 'post', 'about', 'support', 'imprint', 'privac
 const query = `{
   "docs": *[_type in ${JSON.stringify(TYPES)} && !(_id in path("drafts.**"))] | order(_id),
   "images": *[_type == "sanity.imageAsset"] | order(_id) {_id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "alpha": metadata.hasAlpha},
-  "files": *[_type == "sanity.fileAsset"] | order(_id) {_id, url, size}
+  "files": *[_type == "sanity.fileAsset"] | order(_id) {_id, url, size},
+  "previews": *[_type == "sanity.imageAsset" && _id in *[_type == "issue" && !(_id in path("drafts.**"))].contributions[].spreads[].asset._ref] | order(_id) {_id, "lqip": metadata.lqip}
 }`;
 const out = new URL('../src/lib/data/cms.generated.json', import.meta.url);
 

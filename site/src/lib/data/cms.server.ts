@@ -26,7 +26,8 @@ import type {
   Issue,
   LegalPage,
   NewsBlock,
-  Post
+  Post,
+  Spread
 } from './fixtures.ts';
 import type {Credit} from './format.ts';
 
@@ -50,6 +51,21 @@ const files = new Map<string, {url: string; size: number}>(
 );
 const img = (image?: Doc) => (image?.asset?._ref ? images.get(image.asset._ref) : undefined);
 const ratioOf = (i: Img) => Math.round((i.width / i.height) * 1000) / 1000;
+
+// A contribution's spreads: each its image, its tiny copy (content.mjs
+// fetches them for the spreads only) and its hotspot
+const previews = new Map<string, string>(((raw as Doc).previews ?? []).map((p: Doc) => [p._id, p.lqip]));
+function spreadOf(image?: Doc): Spread | undefined {
+  const file = img(image);
+  if (!file) return undefined;
+  const preview = previews.get(image!.asset._ref);
+  const spot = image!.hotspot;
+  return {
+    ...file,
+    ...(preview && {preview}),
+    ...(spot && {focus: {x: spot.x, y: spot.y}})
+  };
+}
 
 // The site's address of an article of the journal (a Link's "Article of
 // the journal"; a highlight): its issue, its editors' note or a contribution
@@ -207,6 +223,7 @@ function contributionOf(c: Doc): Contribution {
     people: (c.people ?? []).map((r: Doc) => personSlug.get(r._ref) ?? r._ref),
     ...((c.kind === 'photoEssay' || c.kind === 'conversation') && {kind: c.kind}),
     ...(img(c.cover) && {cover: img(c.cover)}),
+    ...(c.spreads?.length && {spreads: (c.spreads as Doc[]).map(spreadOf).filter(Boolean) as Spread[]}),
     ...(page && {page}),
     ...(pdf && {pdf: pdf.url, pdfSize: pdf.size}),
     ...(c.doi && {doi: c.doi}),

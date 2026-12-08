@@ -64,6 +64,14 @@ export type Inline = string | {em: string} | {link: string; href: string} | {not
 // `alpha`: the image has a transparency (a cut-out, as Embroidered
 // Waterscapes' three): its box draws nothing behind it (Picture.svelte)
 export type Img = {url: string; width: number; height: number; alpha?: boolean};
+// A scan of a spread of a piece in print, shown full screen behind the
+// Contributors list while the pointer is on its people's names (CMS: the
+// contribution's Spreads, one of them at random). `preview`: a tiny blurred copy of it (Sanity's
+// lqip, a data address of about 1 KB), shown at once until the image
+// itself is there. `focus`: the point kept in view where the screen cuts
+// it, from 0 to 1 across and down (CMS: the image's hotspot; else its
+// middle).
+export type Spread = Img & {preview?: string; focus?: {x: number; y: number}};
 // (`image`: none until the figure has its file — its box is drawn all the same)
 // `inText`: large, in the text's column, between the paragraphs — not a
 // miniature in the margin (Sanity: the figure's Place, "In the text")
@@ -100,6 +108,7 @@ export type Contribution = {
   // figures' images, below). Without it, its first figure with an image
   // (#lib/data/images.ts).
   cover?: Img;
+  spreads?: Spread[]; // (see Spread)
   page?: number;
   pdf?: string; // the address of the article's PDF (Sanity: a file; none yet)
   pdfSize?: number; // its size in bytes (Sanity: the file's size)

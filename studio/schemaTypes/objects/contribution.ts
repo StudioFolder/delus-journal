@@ -68,6 +68,15 @@ export const contribution = defineType({
         'The image that stands for the piece in the issue’s contents (the gallery and grid of the issue page). Empty: its first image. To use one of its images: Select → Browse, and pick it (it is not uploaded twice).',
       fields: [alt],
     }),
+    defineField({
+      name: 'spreads',
+      title: 'Spreads',
+      type: 'array',
+      of: [{type: 'image', options: {hotspot: true}}],
+      options: {layout: 'grid'},
+      description:
+        'Scans of spreads of the piece in print, cut to the pages (no book edge). One of them, at random, is shown full screen behind the Contributors list while the pointer is on its people’s names. The screen cuts their edges: set the hotspot on what must stay in view (the crop is not used).',
+    }),
     defineField({name: 'pages', title: 'Pages', type: 'string', description: 'e.g. 15–17'}),
     defineField({name: 'doi', title: 'DOI', type: 'string', description: 'As registered by the publisher, without https://doi.org/ — e.g. 10.61608/9783775758758-001'}),
     defineField({

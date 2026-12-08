@@ -42,6 +42,7 @@
 -->
 <script lang="ts">
   import {wire} from './wireframe.svelte.ts';
+  import {STEPS, at, served} from './address.ts';
   import type {Img} from '#lib/data/fixtures.ts';
 
   let {
@@ -52,12 +53,7 @@
     eager = false
   }: {image?: Img; sizes: string; first?: string; alt?: string; eager?: boolean} = $props();
 
-  // The widths asked of the image server: steps up to the file's own
-  const STEPS = [240, 320, 480, 640, 800, 1024, 1280, 1600, 2000, 2560, 3200, 4000];
-  // (an SVG — a drawing exported from the print PDF — is sharp at any size:
-  // it is loaded as it is, never through the image server's widths)
-  const served = (url: string) => url.includes('cdn.sanity.io') && !url.endsWith('.svg');
-  const at = (url: string, w: number) => `${url}?w=${w}&fit=max&auto=format&q=85`;
+  // (the widths asked of the image server, and an SVG loaded as it is: address.ts)
   const set = $derived.by(() => {
     if (!image || !served(image.url)) return undefined;
     const widths = STEPS.filter((w) => w < image.width);
