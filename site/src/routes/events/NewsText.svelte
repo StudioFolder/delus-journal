@@ -15,8 +15,8 @@
   - the text (Sanity's rich text): paragraphs, quotes, headings, lists —
     drawn by lib/type/Blocks.svelte, as the About text;
   - then an event's When and Where (Sanity: When, Where; when filled
-    in), and any item's Related issue (its number and title, a link to
-    its page) and Link (the site's name, a link to the page), each under
+    in), and any item's Related issue (its number and title — the title
+    in italics, Marco, 8 Dec — a link to its page) and Link (the site's name, a link to the page), each under
     its title, as a section of the About text — two side by side from
     Medium up, each half the text's width, a column apart; one under the
     other on Narrow and Phone (Marco, 8 Dec) (the date above the title is
@@ -53,6 +53,7 @@
   import Inlines from '#lib/article/Inlines.svelte';
   import Blocks from '#lib/type/Blocks.svelte';
   import Picture from '#lib/image/Picture.svelte';
+  import Acronyms from '#lib/type/Acronyms.svelte';
   import {word} from '#lib/pointer/word.svelte.ts';
   import {time} from '#lib/motion/time.ts';
 
@@ -121,16 +122,13 @@
       return href;
     }
   };
-  type Fact = {label: string; parts?: string | Inline[]};
+  type Fact = {label: string; parts?: string | Inline[]; issue?: Post['issue']};
   const facts = $derived(
     (
       [
         {label: 'When', parts: post.time},
         {label: 'Where', parts: post.place},
-        {
-          label: 'Related issue',
-          parts: post.issue && [{link: `${issueLabel(post.issue.number)}, ${post.issue.title}`, href: `/issues/${post.issue.slug}/`}]
-        },
+        {label: 'Related issue', parts: post.issue && [], issue: post.issue},
         {label: 'Link', parts: post.link && [{link: site(post.link), href: post.link}]}
       ] as Fact[]
     ).filter((f): f is Required<Fact> => !!f.parts)
@@ -189,7 +187,17 @@
       {#each facts as fact (fact.label)}
         <div>
           <dt class="label">{fact.label}</dt>
-          <dd class="display"><Inlines parts={fact.parts} /></dd>
+          <dd class="display">
+            {#if fact.issue}
+              <!-- (as a link in text, Inlines.svelte, with the title in italics) -->
+              <span class="underlined"
+                ><a href="/issues/{fact.issue.slug}/">{issueLabel(fact.issue.number)}, <em><Acronyms text={fact.issue.title} /></em></a
+                ></span
+              >
+            {:else}
+              <Inlines parts={fact.parts} />
+            {/if}
+          </dd>
         </div>
       {/each}
     </dl>

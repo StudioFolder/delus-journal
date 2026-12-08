@@ -337,9 +337,24 @@ function issueOf(i: Doc): Issue {
 
 const KINDS: Record<string, string> = {news: 'News', event: 'Event', openCall: 'Open call'};
 
+// A caption with a credit after it: "The opening. Photographs by …"
+function credited(caption: Inline[], credit: string): Inline[] {
+  const last = caption.at(-1);
+  const end = typeof last === 'string' ? last : last && 'em' in last ? last.em : last && 'link' in last ? last.link : '';
+  if (!end.trim()) return [...caption, credit];
+  return [...caption, (/[.!?…:]\s*$/.test(end) ? ' ' : '. ') + credit];
+}
+
 function postOf(p: Doc): Post {
   const related = p.relatedIssue?._ref && issueDocs.find((i) => i._id === p.relatedIssue._ref);
-  const images = (p.images ?? []).map(figureOf).filter(Boolean) as Figure[];
+  // each image with its credit after its caption, in the gallery: its own,
+  // else the item's Image credit (one line for all; Marco, 8 Dec)
+  const credit = typeof p.imageCredit === 'string' ? p.imageCredit.trim() : '';
+  const images = (p.images ?? []).flatMap((f: Doc) => {
+    const figure = figureOf(f);
+    const line = (typeof f.credit === 'string' && f.credit.trim()) || credit;
+    return !figure ? [] : [line ? {...figure, caption: credited(figure.caption, quoted(line))} : figure];
+  });
   return {
     slug: p.slug.current,
     kind: KINDS[p.kind] ?? 'News',

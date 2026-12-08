@@ -54,6 +54,13 @@ export const post = defineType({
       of: [defineArrayMember({type: 'figure'})],
       options: {layout: 'grid'},
     }),
+    defineField({
+      name: 'imageCredit',
+      title: 'Image credit',
+      type: 'string',
+      description:
+        'One line for all its images, shown under each of them in the gallery — e.g. Photographs by Charlotte Schaeben. An image’s own Credit, if it has one, is shown instead.',
+    }),
   ],
   orderings: [{title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]}],
   preview: {
