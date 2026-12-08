@@ -631,7 +631,10 @@ const localAbout = {
     {label: 'Publisher', value: [{text: 'Hatje Cantz', href: 'https://www.hatjecantz.com/'}]},
     {label: 'Contact', value: [{text: 'delus@arch.ethz.ch', href: 'mailto:delus@arch.ethz.ch'}]},
     {label: 'Follow', value: [{text: '@delusjournal', href: 'https://www.instagram.com/delusjournal/'}]}
-  ] as Credit[]
+  ] as Credit[],
+  // With the support of: a title and a row of logos (Sanity: the field of
+  // the same name), at the bottom of the page
+  supporters: undefined as {title: string; logos: Logo[]} | undefined
 };
 export const about = cms?.about ?? localAbout;
 

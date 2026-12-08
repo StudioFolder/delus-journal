@@ -145,9 +145,9 @@ export const newsText = defineType({
   of: [textBlock],
 })
 
-// The text of About and the Imprint: as newsText, and rows of logos (e.g.
-// the funders', under Funding) wherever the editors put them — only
-// there, not in the articles' editor.
+// The Imprint's text: as newsText, and rows of logos (e.g. the funders',
+// under Funding) wherever the editors put them — only there, not in the
+// articles' editor. (About has its logos in a field of their own.)
 export const pageText = defineType({
   name: 'pageText',
   title: 'Text',

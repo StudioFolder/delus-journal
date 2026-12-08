@@ -393,6 +393,9 @@ const legalOf = (d: Doc | undefined, slug: string): LegalPage | undefined =>
 
 const settings = one('siteSettings');
 const about = one('about');
+// About's With the support of: its logos (a field of its own, shown at the
+// bottom of the page)
+const supportedBy = about?.supporters?.logos ? logosOf(about.supporters.logos) : [];
 const support = one('support');
 
 // Everything, or nothing when the CMS has never been reached
@@ -412,6 +415,9 @@ export const cms = issueDocs.length
       posts: byType('post').map(postOf).toSorted((a, b) => b.date.localeCompare(a.date)),
       about: {
         text: newsText(about?.text),
+        supporters: supportedBy.length
+          ? {title: about?.supporters?.title?.trim() || 'With the support of', logos: supportedBy}
+          : undefined,
         credits: (about?.credits ?? []).map(
           (r: Doc): Credit => ({
             label: r.label ?? '',

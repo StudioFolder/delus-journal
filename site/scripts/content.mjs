@@ -27,7 +27,7 @@ const query = `{
   "images": *[_type == "sanity.imageAsset"] | order(_id) {_id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "alpha": metadata.hasAlpha},
   "files": *[_type == "sanity.fileAsset"] | order(_id) {_id, url, size},
   "previews": *[_type == "sanity.imageAsset" && _id in *[_type == "issue" && !(_id in path("drafts.**"))].contributions[].spreads[].asset._ref] | order(_id) {_id, "lqip": metadata.lqip},
-  "logos": *[_type == "sanity.imageAsset" && _id in *[_type in ["imprint", "about"] && !(_id in path("drafts.**"))].text[_type == "logos"].items[].image.asset._ref] | order(_id) {_id, url, extension}
+  "logos": *[_type == "sanity.imageAsset" && (_id in *[_type == "imprint" && !(_id in path("drafts.**"))].text[_type == "logos"].items[].image.asset._ref || _id in *[_type == "about" && !(_id in path("drafts.**"))].supporters.logos.items[].image.asset._ref)] | order(_id) {_id, url, extension}
 }`;
 const out = new URL('../src/lib/data/cms.generated.json', import.meta.url);
 

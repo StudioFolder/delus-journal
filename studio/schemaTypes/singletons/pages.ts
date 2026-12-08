@@ -5,11 +5,16 @@ export const about = defineType({
   title: 'About',
   type: 'document',
   fields: [
+    defineField({name: 'text', title: 'Text', type: 'newsText'}),
     defineField({
-      name: 'text',
-      title: 'Text',
-      type: 'pageText',
-      description: 'For a row of logos: + → Logos.',
+      name: 'supporters',
+      title: 'With the support of',
+      type: 'object',
+      description: 'At the bottom of the page, under the text: a title and a row of logos.',
+      fields: [
+        defineField({name: 'title', title: 'Title', type: 'string', initialValue: 'With the support of'}),
+        defineField({name: 'logos', title: 'Logos', type: 'logos'}),
+      ],
     }),
     defineField({
       name: 'credits',
