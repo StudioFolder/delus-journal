@@ -197,8 +197,9 @@ export const imprint = defineType({
     defineField({
       name: 'text',
       title: 'Text',
-      type: 'richText',
-      description: 'Each section opens with a Heading (e.g. Published by, Contact, Rights).',
+      type: 'imprintText',
+      description:
+        'Each section opens with a Heading (e.g. Published by, Contact, Rights). For a row of logos (e.g. under Funding): + → Logos.',
     }),
   ],
   preview: {prepare: () => ({title: 'Imprint'})},

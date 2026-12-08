@@ -1,5 +1,5 @@
 import {figure} from './objects/figure'
-import {articleLink, simpleText, richText, titleText} from './objects/text'
+import {articleLink, imprintText, logos, simpleText, richText, titleText} from './objects/text'
 import {contribution} from './objects/contribution'
 import {issue} from './documents/issue'
 import {person} from './documents/person'
@@ -19,6 +19,8 @@ export const schemaTypes = [
   simpleText,
   titleText,
   richText,
+  imprintText,
+  logos,
   contribution,
   issue,
   person,

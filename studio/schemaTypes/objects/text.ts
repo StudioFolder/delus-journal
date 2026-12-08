@@ -91,45 +91,103 @@ export const plainTitle = (title?: {children?: {text?: string}[]}[] | string) =>
 // editorial, the text of a contribution, posts, About.
 // A footnote is attached to the word it follows: select the last word
 // before the note's number, then Footnote. The site numbers them in order.
+const richMembers = [
+  defineArrayMember({
+    type: 'block',
+    styles: [
+      {title: 'Normal', value: 'normal'},
+      {title: 'Heading', value: 'h3'},
+      {title: 'Quote', value: 'blockquote'},
+    ],
+    lists: [
+      {title: 'Bullet', value: 'bullet'},
+      {title: 'Numbered', value: 'number'},
+    ],
+    marks: {
+      decorators: [
+        {title: 'Italic', value: 'em'},
+      ],
+      annotations: [
+        link,
+        {
+          name: 'footnote',
+          title: 'Footnote',
+          type: 'object',
+          fields: [
+            // Formatted (italics for titles, links), not plain text
+            defineField({
+              name: 'text',
+              title: 'Footnote text',
+              type: 'simpleText',
+              validation: (r) => r.required(),
+            }),
+          ],
+        },
+      ],
+    },
+  }),
+  defineArrayMember({type: 'figure'}),
+]
 export const richText = defineType({
   name: 'richText',
   title: 'Text',
   type: 'array',
-  of: [
-    defineArrayMember({
-      type: 'block',
-      styles: [
-        {title: 'Normal', value: 'normal'},
-        {title: 'Heading', value: 'h3'},
-        {title: 'Quote', value: 'blockquote'},
+  of: richMembers,
+})
+
+// The Imprint's text: as richText, and a row of logos (e.g. the funders',
+// under Funding) wherever the editors put it — only here, not in the
+// articles' editor.
+export const imprintText = defineType({
+  name: 'imprintText',
+  title: 'Text',
+  type: 'array',
+  of: [...richMembers, defineArrayMember({type: 'logos'})],
+})
+
+// A row of logos. The site draws each in the text's colour (so it follows
+// the dark and light tone): the file's shapes count, not its colours.
+export const logos = defineType({
+  name: 'logos',
+  title: 'Logos',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'items',
+      title: 'Logos',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          name: 'logo',
+          title: 'Logo',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'image',
+              title: 'File',
+              type: 'image',
+              options: {accept: 'image/svg+xml,image/png'},
+              description:
+                'SVG (best) or PNG with a transparent background. Drawn in the text’s colour: its shapes count, not its colours.',
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: 'name',
+              title: 'Name',
+              type: 'string',
+              description: 'Read out by screen readers, e.g. Swiss National Science Foundation.',
+              validation: (r) => r.required(),
+            }),
+            defineField({name: 'link', title: 'Link', type: 'url', description: 'Optional: the site the logo leads to.'}),
+          ],
+          preview: {select: {title: 'name', subtitle: 'link', media: 'image'}},
+        }),
       ],
-      lists: [
-        {title: 'Bullet', value: 'bullet'},
-        {title: 'Numbered', value: 'number'},
-      ],
-      marks: {
-        decorators: [
-          {title: 'Italic', value: 'em'},
-        ],
-        annotations: [
-          link,
-          {
-            name: 'footnote',
-            title: 'Footnote',
-            type: 'object',
-            fields: [
-              // Formatted (italics for titles, links), not plain text
-              defineField({
-                name: 'text',
-                title: 'Footnote text',
-                type: 'simpleText',
-                validation: (r) => r.required(),
-              }),
-            ],
-          },
-        ],
-      },
+      validation: (r) => r.min(1),
     }),
-    defineArrayMember({type: 'figure'}),
   ],
+  preview: {
+    select: {a: 'items.0.name', b: 'items.1.name', c: 'items.2.name', media: 'items.0.image'},
+    prepare: ({a, b, c, media}) => ({title: 'Logos', subtitle: [a, b, c].filter(Boolean).join(' · '), media}),
+  },
 })

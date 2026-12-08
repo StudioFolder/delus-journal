@@ -692,10 +692,14 @@ export const support: Support = cms?.support ?? localSupport;
 // (style Heading in the CMS), which opens a section.
 // `updated`: the day the page was last published in the CMS (Sanity's
 // `_updatedAt`), shown at its end as "Last updated" — Privacy only.
+// A logo (the Imprint's Logos, e.g. the funders'): drawn in the text's
+// colour from its file's shapes (`mask`: the file itself, as a data
+// address — see scripts/content.mjs), `ratio` its width to its height
+export type Logo = {name: string; href?: string; mask: string; ratio: number};
 export type LegalPage = {
   slug: string;
   title: string;
-  body: (string | Inline[] | {heading: string})[];
+  body: (string | Inline[] | {heading: string} | {logos: Logo[]})[];
   updated?: string;
 };
 
