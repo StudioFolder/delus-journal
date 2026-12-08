@@ -91,43 +91,43 @@ export const plainTitle = (title?: {children?: {text?: string}[]}[] | string) =>
 // editorial, the text of a contribution, posts, About.
 // A footnote is attached to the word it follows: select the last word
 // before the note's number, then Footnote. The site numbers them in order.
-const richMembers = [
-  defineArrayMember({
-    type: 'block',
-    styles: [
-      {title: 'Normal', value: 'normal'},
-      {title: 'Heading', value: 'h3'},
-      {title: 'Quote', value: 'blockquote'},
+// The text itself: paragraphs, headings, quotes, lists; italics, links,
+// footnotes
+const textBlock = defineArrayMember({
+  type: 'block',
+  styles: [
+    {title: 'Normal', value: 'normal'},
+    {title: 'Heading', value: 'h3'},
+    {title: 'Quote', value: 'blockquote'},
+  ],
+  lists: [
+    {title: 'Bullet', value: 'bullet'},
+    {title: 'Numbered', value: 'number'},
+  ],
+  marks: {
+    decorators: [
+      {title: 'Italic', value: 'em'},
     ],
-    lists: [
-      {title: 'Bullet', value: 'bullet'},
-      {title: 'Numbered', value: 'number'},
+    annotations: [
+      link,
+      {
+        name: 'footnote',
+        title: 'Footnote',
+        type: 'object',
+        fields: [
+          // Formatted (italics for titles, links), not plain text
+          defineField({
+            name: 'text',
+            title: 'Footnote text',
+            type: 'simpleText',
+            validation: (r) => r.required(),
+          }),
+        ],
+      },
     ],
-    marks: {
-      decorators: [
-        {title: 'Italic', value: 'em'},
-      ],
-      annotations: [
-        link,
-        {
-          name: 'footnote',
-          title: 'Footnote',
-          type: 'object',
-          fields: [
-            // Formatted (italics for titles, links), not plain text
-            defineField({
-              name: 'text',
-              title: 'Footnote text',
-              type: 'simpleText',
-              validation: (r) => r.required(),
-            }),
-          ],
-        },
-      ],
-    },
-  }),
-  defineArrayMember({type: 'figure'}),
-]
+  },
+})
+const richMembers = [textBlock, defineArrayMember({type: 'figure'})]
 export const richText = defineType({
   name: 'richText',
   title: 'Text',
@@ -135,14 +135,24 @@ export const richText = defineType({
   of: richMembers,
 })
 
-// The text of About and the Imprint: as richText, and rows of logos (e.g.
+// A text the site lays out as a news text (What's On, Privacy, Support):
+// as richText but with no images in it — the site shows none there (a
+// news item's images are its own field, between title and text).
+export const newsText = defineType({
+  name: 'newsText',
+  title: 'Text',
+  type: 'array',
+  of: [textBlock],
+})
+
+// The text of About and the Imprint: as newsText, and rows of logos (e.g.
 // the funders', under Funding) wherever the editors put them — only
 // there, not in the articles' editor.
 export const pageText = defineType({
   name: 'pageText',
   title: 'Text',
   type: 'array',
-  of: [...richMembers, defineArrayMember({type: 'logos'})],
+  of: [textBlock, defineArrayMember({type: 'logos'})],
 })
 
 // A row of logos. The site draws each in the text's colour (so it follows

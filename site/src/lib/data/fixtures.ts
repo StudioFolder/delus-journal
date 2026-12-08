@@ -510,7 +510,9 @@ export type Post = {
   date: string;
   title: string | Inline[]; // italics possible (a title of an issue in it)
   body?: NewsBlock[];
-  images?: {width: number; height: number}[];
+  // Its images (Sanity: Images), as an article's figures: the first under
+  // the title, all of them in its gallery (events/NewsText)
+  images?: Figure[];
   // An event's When and Where (Sanity: When, Where — as typed; the fields
   // `time`, `place`): blocks at the end of the text, under their titles
   // (events/NewsText)
@@ -579,7 +581,7 @@ const localPosts: Post[] = [
       {list: ['Opening: 3 July 2025, 18:00–21:00', 'Exhibition: 3–19 July 2025']},
       'Microscope, 2–4 Tottenham Road, London E9 7BL.'
     ],
-    images: [{width: 3, height: 2}] // horizontal
+    images: [{ratio: 3 / 2, caption: []}] // horizontal
   },
   {slug: 'news-title-d', kind: 'News', date: '2025-06-15', title: 'News title D'},
   {slug: 'news-title-e', kind: 'News', date: '2025-04-03', title: 'News title E'},

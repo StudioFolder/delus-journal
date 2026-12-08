@@ -45,11 +45,29 @@
   import {monthYear, plainText} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import {pageTitle} from '#lib/head/head.ts';
-  import NewsText from './NewsText.svelte';
+  import NewsText, {IMAGE_SIZES} from './NewsText.svelte';
+  import ArticleLightbox from '#lib/article/ArticleLightbox.svelte';
+  import PointerWord from '#lib/pointer/PointerWord.svelte';
+  import {tick} from 'svelte';
+  import type {Figure} from '#lib/data/fixtures.ts';
 
   // (the news: the section's load, +layout.server.ts)
   let {data, children} = $props();
   const posts = untrack(() => data.posts);
+
+  // THE GALLERY (the article's): opened from a news item's image on the
+  // item's images (NewsText), back onto that image when it closes; the
+  // texts fade out meanwhile
+  let lightbox: ArticleLightbox;
+  let gallery = $state.raw<Figure[]>([]);
+  let land: ((figure: Figure) => HTMLElement) | undefined;
+  let textsHidden = $state(false);
+  async function openGallery(figures: Figure[], figure: Figure, box: HTMLElement, back: (figure: Figure) => HTMLElement) {
+    gallery = figures;
+    land = back;
+    await tick();
+    lightbox.show(figure, box);
+  }
 
   // Whether the list was already on view: then the texts opening only
   // replace what was on the right (`.fade.next`), they don't arrive with
@@ -161,10 +179,13 @@
     out:leave|global
   >
     {#each posts as post (post.slug)}
-      <NewsText {post} />
+      <NewsText {post} hidden={textsHidden} onopen={openGallery} />
     {/each}
   </div>
 </Panel>
+
+<ArticleLightbox bind:this={lightbox} figures={gallery} landing={(f) => land?.(f)} first={IMAGE_SIZES} bind:hidden={textsHidden} />
+<PointerWord />
 
 {@render children()}
 

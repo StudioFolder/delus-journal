@@ -97,6 +97,45 @@ const tidy = (parts: Inline[]): string | Inline[] =>
 
 // The inline pieces of a block. `notes`: where the footnotes go (a text's);
 // without it, a footnote's mark is ignored.
+// TYPOGRAPHIC QUOTES (Marco, 8 Dec) — the editors may type straight quotes,
+// or by keyboard habit an opening quote where a closing one is meant
+// (“…“, as German „…“): on the site straight ' and " become ‘ ’ “ ” by
+// where they stand — opening at the start, after a space, a bracket, a
+// dash or a slash; closing elsewhere (an apostrophe in a word, or before a
+// figure as in ’90s, is a closing one) — and an opening “ or ‘ that ends a
+// word (before a space, punctuation or the end) is turned round, unless a
+// German „ or ‚ opened it. Over a whole block, across its italics and
+// links; one character for one, so the spans keep their lengths. The CMS
+// keeps what was typed.
+const OPENS_AFTER = /[\s([{\u2013\u2014/]/u;
+const ENDS_BEFORE = /[\s.,;:!?)\]}…\u2013\u2014]/u;
+function quotes(texts: string[]): string[] {
+  const s = [...texts.join('')];
+  const low = {'“': false, '‘': false}; // a German „ or ‚ is open
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const before = s[i - 1];
+    const after = s[i + 1];
+    const opening = before === undefined || OPENS_AFTER.test(before);
+    if (ch === '„') low['“'] = true;
+    else if (ch === '‚') low['‘'] = true;
+    else if (ch === '"') s[i] = opening ? '“' : '”';
+    else if (ch === "'") s[i] = opening && !/\d/.test(after ?? '') ? '‘' : '’';
+    else if (ch === '“' || ch === '‘') {
+      if (low[ch]) low[ch] = false;
+      else if (!opening && (after === undefined || ENDS_BEFORE.test(after))) s[i] = ch === '“' ? '”' : '’';
+    }
+  }
+  let at = 0;
+  return texts.map((t) => {
+    const n = [...t].length;
+    const part = s.slice(at, at + n).join('');
+    at += n;
+    return part;
+  });
+}
+const quoted = (text: string) => quotes([text])[0];
+
 function inlines(block: PtBlock, notes?: Inline[][]): Inline[] {
   const out: Inline[] = [];
   const push = (part: Inline) => {
@@ -110,13 +149,14 @@ function inlines(block: PtBlock, notes?: Inline[][]): Inline[] {
   };
   const defs = new Map((block.markDefs ?? []).map((d) => [d._key, d]));
   const spans = block.children ?? [];
+  const texts = quotes(spans.map((span) => span.text ?? ''));
   spans.forEach((span, i) => {
     const marks = span.marks ?? [];
     const link = marks.map((m) => defs.get(m)).find((d) => d?._type === 'link');
     const href = link && (link.href ?? articleHref(link.article));
-    if (href) push({link: span.text, href});
-    else if (marks.includes('em')) push({em: span.text});
-    else push(span.text);
+    if (href) push({link: texts[i], href});
+    else if (marks.includes('em')) push({em: texts[i]});
+    else push(texts[i]);
     // a note: after the last span that carries it
     for (const m of marks) {
       const note = defs.get(m);
@@ -139,7 +179,7 @@ function simpleParts(text: Pt): Inline[] {
   }, []);
 }
 const simple = (text: Pt) => (text?.length ? tidy(simpleParts(text)) : undefined);
-const plain = (block: PtBlock) => (block.children ?? []).map((s) => s.text).join('');
+const plain = (block: PtBlock) => quotes((block.children ?? []).map((s) => s.text ?? '')).join('');
 
 // An image in a text
 function figureOf(f: Doc): Figure | undefined {
@@ -237,7 +277,7 @@ function contributionOf(c: Doc): Contribution {
   const page = parseInt(c.pages);
   const pdf = c.pdf?.asset?._ref && files.get(c.pdf.asset._ref);
   return {
-    title: c.title,
+    title: quoted(c.title),
     slug: c.slug.current,
     people: (c.people ?? []).map((r: Doc) => personSlug.get(r._ref) ?? r._ref),
     ...((c.kind === 'photoEssay' || c.kind === 'conversation') && {kind: c.kind}),
@@ -262,7 +302,7 @@ function issueOf(i: Doc): Issue {
   return {
     slug: i.slug.current,
     number: i.number,
-    title: i.title,
+    title: quoted(i.title),
     date: i.season ?? '',
     abstract: simple(i.abstract) ?? '',
     ...(img(i.cover) && {cover: img(i.cover)}),
@@ -298,7 +338,7 @@ function issueOf(i: Doc): Issue {
 const KINDS: Record<string, string> = {news: 'News', event: 'Event', openCall: 'Open call'};
 
 function postOf(p: Doc): Post {
-  const images = (p.images ?? []).map(img).filter(Boolean) as Img[];
+  const images = (p.images ?? []).map(figureOf).filter(Boolean) as Figure[];
   return {
     slug: p.slug.current,
     kind: KINDS[p.kind] ?? 'News',
@@ -307,7 +347,7 @@ function postOf(p: Doc): Post {
     ...(p.text?.length && {body: newsText(p.text)}),
     ...(p.time?.trim() && {time: p.time.trim()}),
     ...(p.place?.trim() && {place: p.place.trim()}),
-    ...(images.length && {images: images.map((i) => ({width: i.width, height: i.height}))})
+    ...(images.length && {images})
   };
 }
 

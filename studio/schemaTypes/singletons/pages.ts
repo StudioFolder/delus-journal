@@ -42,7 +42,7 @@ export const support = defineType({
   title: 'Support',
   type: 'document',
   fields: [
-    defineField({name: 'text', title: 'Text', type: 'richText', description: 'Opens the page, above the two forms.'}),
+    defineField({name: 'text', title: 'Text', type: 'newsText', description: 'Opens the page, above the two forms.'}),
     defineField({
       name: 'donation',
       title: 'Donation',
@@ -219,7 +219,7 @@ export const privacy = defineType({
     defineField({
       name: 'text',
       title: 'Text',
-      type: 'richText',
+      type: 'newsText',
       description:
         'Each section opens with a Heading (e.g. Hosting, Visit statistics, Newsletter). "Last updated" is added by the site, with the day this page was last published.',
     }),

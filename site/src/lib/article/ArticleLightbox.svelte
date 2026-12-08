@@ -43,7 +43,11 @@
   From the page: `bind:this`, then `show(figure, miniature)`; `hidden`
   (bind) says when the text and the notes must be out of the way. The
   miniatures are found by their place among the figures of the text
-  (`inText`; `data-figure`, ArticleFigure).
+  (`inText`; `data-figure`, ArticleFigure) — or, elsewhere, `landing`
+  says where the image goes back to (What's On: the news item's own
+  image, which then shows the one last seen; Marco, 8 Dec). `first`: how
+  wide the miniatures are on the screen (Picture's `sizes`), so the
+  large image starts from the copy already loaded.
 -->
 <script lang="ts">
   import {tick} from 'svelte';
@@ -59,9 +63,17 @@
 
   let {
     figures,
-    inText,
+    inText = [],
+    landing,
+    first = '(max-width: 767px) 62vw, 12vw',
     hidden = $bindable(false)
-  }: {figures: Figure[]; inText: Figure[]; hidden?: boolean} = $props();
+  }: {
+    figures: Figure[];
+    inText?: Figure[];
+    landing?: (figure: Figure) => HTMLElement | null | undefined;
+    first?: string;
+    hidden?: boolean;
+  } = $props();
 
   let figure = $state.raw<Figure>(); // the one shown (it stays while closing)
   let phase = $state<'closed' | 'opening' | 'open' | 'changing' | 'grid' | 'closing'>('closed');
@@ -134,12 +146,17 @@
     phase = 'open'; // …and the figure fades in
   }
 
+  let leaving = false; // (closing has begun: a second Esc does nothing)
   async function close() {
-    if ((phase !== 'open' && phase !== 'grid') || !figure) return;
+    if (leaving || (phase !== 'open' && phase !== 'grid') || !figure) return;
+    leaving = true;
     plain = phase === 'grid';
     // Back onto the miniature of the figure on view: if it is another one
     // than the one that was opened, the text goes to its passage first
-    const own = document.querySelector<HTMLElement>(`[data-figure="${inText.indexOf(figure)}"] .image`);
+    const own = landing
+      ? landing(figure)
+      : document.querySelector<HTMLElement>(`[data-figure="${inText.indexOf(figure)}"] .image`);
+    await tick(); // (what `landing` changed is drawn before it is measured)
     if (own && own !== miniature) {
       miniature = own;
       own.scrollIntoView({block: 'center'});
@@ -152,7 +169,7 @@
     await wait(time('--fade-time'));
     moving = false;
     phase = 'closed';
-    grid = plain = false;
+    grid = plain = leaving = false;
     if (byKeyboard) miniature?.focus({preventScroll: true});
   }
 
@@ -229,7 +246,7 @@
         >
           <!-- (its miniature's copy first, so it is there from the first instant) -->
           {#key figure}
-            <Picture image={figure.image} sizes="(max-width: 767px) 100vw, 56vw" first="(max-width: 767px) 62vw, 12vw" eager />
+            <Picture image={figure.image} sizes="(max-width: 767px) 100vw, 56vw" {first} eager />
           {/key}
         </div>
       </div>

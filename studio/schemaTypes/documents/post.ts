@@ -46,7 +46,7 @@ export const post = defineType({
     defineField({name: 'place', title: 'Where', type: 'string', description: 'Optional: the event’s place'}),
     defineField({name: 'link', title: 'Link', type: 'url'}),
     defineField({name: 'relatedIssue', title: 'Related issue', type: 'reference', to: [{type: 'issue'}]}),
-    defineField({name: 'text', title: 'Text', type: 'richText'}),
+    defineField({name: 'text', title: 'Text', type: 'newsText'}),
     defineField({
       name: 'images',
       title: 'Images',
