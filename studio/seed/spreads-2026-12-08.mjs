@@ -22,19 +22,18 @@ for (const issue of issues) {
     say(`Issue ${issue.number} has unpublished changes: publish or discard them in the Studio, then run this again.`);
     continue;
   }
-  let patch = client.patch(issue._id);
-  let any = false;
+  // (all in one unset: a second unset on the same patch replaces the first)
+  const paths = [];
   for (const c of old) {
     const ref = c.spread.asset?._ref;
     if (ref && !(c.spreads ?? []).some((s) => s.asset?._ref === ref)) {
       say(`Issue ${issue.number}, ${c.title}: its old Spread is not in Spreads — left as it is`);
       continue;
     }
-    patch = patch.unset([`contributions[_key=="${c._key}"].spread`]);
+    paths.push(`contributions[_key=="${c._key}"].spread`);
     say(`Issue ${issue.number}, ${c.title}: old Spread removed (the image stays in Spreads)`);
-    any = true;
     removed++;
   }
-  if (any && !dry) await patch.commit();
+  if (paths.length && !dry) await client.patch(issue._id).unset(paths).commit();
 }
 say(removed ? `${removed} removed.` : 'Nothing to remove.');
