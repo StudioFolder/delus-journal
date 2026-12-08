@@ -11,8 +11,8 @@
 // The image (`image`): an article's is its entry image, as on its issue's
 // page (its Cover image in the CMS, else its first figure with a file:
 // data/images.ts), in its own format; an issue's is its cover (its Cover in
-// the CMS). A news item's will be its first image — none in the CMS yet
-// (24 Nov): its box stays empty, in the proportions of the book cover.
+// the CMS); a news item's is its first image (8 Dec), none: its box stays
+// empty, in the proportions of the book cover.
 import {issues, posts, type Highlight, type Img, type Inline} from '#lib/data/fixtures.ts';
 import {entryImage} from '#lib/data/images.ts';
 import {articleHref, editorialHref, editorialTitle, fullDate, issueLabel, plainText} from '#lib/data/format.ts';
@@ -43,7 +43,8 @@ export function shown(highlight: Highlight): Shown {
       tags: post ? [{text: post.kind}, {text: fullDate(post.date)}] : [],
       text: post?.title ?? '',
       href: post && `/events/${post.slug}/`,
-      name: post && plainText(post.title)
+      name: post && plainText(post.title),
+      image: post?.images?.[0] && pictured(post.images[0])
     };
   }
   const issue = issues.find((x) => x.slug === highlight.issue);

@@ -14,10 +14,10 @@
   - Its image sits on the background, in the middle of the space to the
     right of the band (13 columns wide), in the proportions of the book
     cover — or, where the highlight has an image with its file (an
-    article: lib/home/highlights.ts), in the image's own format, as large
-    as fits in that box, as the entries on an issue's page (24 Nov). An
-    issue's cover and a news item's images are not in the CMS yet: their
-    box stays empty. It is a link to the highlight's content
+    article's, an issue's cover, a news item's first image:
+    lib/home/highlights.ts), in the image's own format, as large as fits
+    in that box, as the entries on an issue's page (24 Nov). Without one,
+    the box stays empty. It is a link to the highlight's content
     (an issue, an article, a news item), lit under the pointer as every
     image that is a link. It follows the band: when the band
     shrinks, the image moves to the middle of the larger space.
