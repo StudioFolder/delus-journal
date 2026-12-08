@@ -554,13 +554,15 @@
      edge of the screen — as the tone dot at the bottom right. Above the
      band and the page. Not on the Support page itself (Marco): there it
      fades out at once, and leaving it, it fades back in once the band
-     has moved (as FADE). On Phone it is a word of the menu instead */
+     has moved (as FADE). On Phone it is a word of the menu instead.
+     In capitals (Marco, 8 Dec: as the buttons — SUBMIT, BUY) */
   .support {
     position: absolute;
     z-index: 2;
     top: calc(5 * var(--u));
     right: var(--col);
     font: var(--type-ui);
+    text-transform: uppercase;
     white-space: nowrap;
     transition:
       --lit var(--hover),

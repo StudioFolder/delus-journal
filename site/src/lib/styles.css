@@ -627,6 +627,75 @@ dd {
   height: calc(0.875 * var(--u));
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.143'%3E%3Cpath d='M0.5 7.5 7.5 0.5M2 0.5h5.5V6'/%3E%3C/svg%3E");
 }
+/* BUY — always a pill (Marco, 8 Dec), wherever it is (the home page,
+   the issues list, an issue's page; desktop and Phone): the Support
+   form's pill (support/Send.svelte: 1px, quiet → full ink) scaled to
+   Buy's letters — 11px capitals against Submit's 14px, about ¾: 3 units
+   high instead of 4, 1½ units each side of the word instead of 2. It is
+   drawn around the word: the word and everything around it stay where
+   they are. Its arrow (↗) shows only under the pointer (or with the
+   keyboard on it), where it always was — 1 unit after the word — and
+   the pill extends to hold it; where nothing can hover, always so.
+   Under the pointer (or the keyboard) it also fills with the ink and the
+   word and the arrow are cut out of it, as Submit (Marco, 8 Dec) — all
+   by --lit, which every fade here already carries: the word goes from
+   quiet to the ground's colour, the pill from its quiet line to the ink.
+   (--arrow: the arrow and the space before it, as .label .link::after
+   draws them; the pill under the word: `isolation` keeps it in the
+   word's own layer.) The link catches the pointer over the whole pill */
+.buy {
+  --arrow: calc(1.875 * var(--u));
+  isolation: isolate;
+  color: color-mix(in srgb, var(--bg) calc(var(--lit) * 100%), var(--ink-quiet));
+}
+.buy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-0.5 * var(--u));
+  bottom: calc(-0.5 * var(--u));
+  left: calc(-1.5 * var(--u));
+  right: calc(var(--arrow) - 1.5 * var(--u));
+  border: 1px solid color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
+  border-radius: calc(1.5 * var(--u)); /* half its height */
+  background-color: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), transparent);
+  pointer-events: none;
+  transition:
+    --lit var(--hover),
+    right var(--hover);
+}
+.buy::after {
+  opacity: 0;
+  background: color-mix(in srgb, var(--bg) calc(var(--lit) * 100%), var(--ink-quiet));
+  transition:
+    --lit var(--hover),
+    opacity var(--hover);
+}
+.buy a::after {
+  inset: calc(-0.5 * var(--u)) calc(-1.5 * var(--u));
+}
+.buy:hover::before,
+.buy:has(a:focus-visible)::before {
+  --lit: 1;
+  right: calc(-1.5 * var(--u));
+}
+.buy:hover::after,
+.buy:has(a:focus-visible)::after {
+  --lit: 1;
+  opacity: 1;
+}
+.buy:has(a:focus-visible) {
+  --lit: 1;
+}
+@media (hover: none) {
+  .buy::before {
+    right: calc(-1.5 * var(--u));
+  }
+  .buy::after {
+    opacity: 1;
+  }
+}
+
 /* A link on some words of a running text (an essay, the editors' note):
    no arrow, a thin line under the words — quiet, full ink under the
    pointer. On the element around the link, never on the link (see

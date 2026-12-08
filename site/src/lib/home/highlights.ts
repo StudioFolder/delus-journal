@@ -20,8 +20,9 @@ import {entryImage} from '#lib/data/images.ts';
 import {articleHref, editorialHref, editorialTitle, fullDate, issueLabel, plainText} from '#lib/data/format.ts';
 
 /** One label: plain; a link (`href`; `external`: to another site, with
- *  the arrow ↗); or in italics (`em`) */
-export type Tag = {text: string; href?: string; external?: boolean; em?: boolean};
+ *  the arrow ↗; `pill`: Buy, drawn as a pill — styles.css, BUY); or in
+ *  italics (`em`) */
+export type Tag = {text: string; href?: string; external?: boolean; pill?: boolean; em?: boolean};
 
 export type Shown = {
   kind: 'issue' | 'news' | 'article';
@@ -80,7 +81,7 @@ export function shown(highlight: Highlight): Shown {
     tags: [
       number,
       ...(buyUrl
-        ? [{text: 'Buy', href: buyUrl, external: true}]
+        ? [{text: 'Buy', href: buyUrl, external: true, pill: true}]
         : forthcoming
           ? [{text: 'forthcoming', em: true}]
           : [])

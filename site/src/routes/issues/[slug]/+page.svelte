@@ -402,7 +402,7 @@
           </span>
         {/if}
         {#if issue.publication.buyUrl}
-          <span class="hover link stretched fade" style:--i={4} onpointerenter={point('contents')} onpointerleave={unpoint}>
+          <span class="hover link stretched buy fade" style:--i={4} onpointerenter={point('contents')} onpointerleave={unpoint}>
             <a href={issue.publication.buyUrl} {...opens(issue.publication.buyUrl)}>Buy</a>
           </span>
         {/if}
