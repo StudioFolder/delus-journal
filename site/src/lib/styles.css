@@ -252,8 +252,8 @@
   color-scheme: dark;
 }
 [data-tone='light'] {
-  --bg: #fffef6;
-  --band: #e8e7e4; /* a step darker than the ground, with half its warmth */
+  --bg: #f0efea; /* (Marco, 10 Dec; before #fffef6) */
+  --band: #dad9d6; /* a step darker than the ground, with half its warmth (10 Dec: the same step as before, from the new ground; before #e8e7e4) */
   --ink: #111111;
   --ink-quiet: #8c8c8c;
   --shade: rgb(0 0 0 / 0.025);

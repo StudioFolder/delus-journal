@@ -311,8 +311,10 @@
       left: 0;
       right: 0;
     }
+    /* (the issue's column 2 units wider, so it starts further left: its
+       head no longer runs into Date's — Marco, 10 Dec) */
     .table {
-      --columns: 1fr calc(5 * var(--u)) calc(13 * var(--u));
+      --columns: 1fr calc(7 * var(--u)) calc(13 * var(--u));
       padding-inline: var(--pad);
     }
     .covers,
@@ -320,9 +322,11 @@
     .grid {
       display: none; /* the abstracts are not on mobile yet; no grid */
     }
+    /* The covers a little larger and further apart (Marco, 10 Dec): 85%
+       of the column, 3 units between them (the page's margin, --pad) */
     .covers-mobile {
       display: flex;
-      gap: calc(2 * var(--u));
+      gap: calc(3 * var(--u));
       margin-top: calc(5 * var(--u));
       margin-inline: calc(-1 * var(--pad));
       padding-inline: var(--pad);
@@ -334,7 +338,7 @@
     }
     .covers-mobile .cover {
       flex: none;
-      width: 80%;
+      width: 85%;
       scroll-snap-align: start;
     }
   }
