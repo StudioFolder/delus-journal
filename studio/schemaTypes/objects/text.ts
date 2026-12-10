@@ -149,11 +149,11 @@ const gallery = defineArrayMember({
   ],
   preview: {
     select: {images: 'images', media: 'images.0.asset'},
-    prepare: ({images, media}) => ({
-      title: 'Gallery',
-      subtitle: `${images?.length ?? 0} image${images?.length === 1 ? '' : 's'}`,
-      media,
-    }),
+    // (a selected array comes as an object: its keys are its items)
+    prepare: ({images, media}) => {
+      const n = Object.keys(images ?? {}).length
+      return {title: 'Gallery', subtitle: `${n} image${n === 1 ? '' : 's'}`, media}
+    },
   },
 })
 const richMembers = [textBlock, defineArrayMember({type: 'figure'}), gallery]
