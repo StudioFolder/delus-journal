@@ -7,7 +7,7 @@
   column on Phone), the whole image within the screen's height (12 units
   kept free above and below). One image at a time: the news' gallery
   (#lib/image/Gallery.svelte, `large`), the pointer's words with where
-  you are (Open 3/28, Previous 2/28, Next 4/28: `count`). The space is
+  you would go (Previous 2/28, Next 4/28: `count`). The space is
   as tall as the tallest image at that size, each image at its top:
   nothing below moves.
   Its caption: the image's on view, right under it, as wide as it,

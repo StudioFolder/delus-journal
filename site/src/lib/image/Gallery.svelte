@@ -16,9 +16,9 @@
   - `large` (an article's text, ArticleGallery): each image as large as a
     figure in the text — the sizes come from the holder (--w, the widest;
     --h, the space's height).
-  - `count` (an article's): the pointer's words say where you are —
-    Open 3/28 on the image (the one on view), Previous 2/28 and Next 4/28
-    beside it (the one you would go to; Marco, 10 Dec).
+  - `count` (an article's): the pointer's words beside the image say
+    where you would go — Previous 2/28, Next 4/28; on the image just Open
+    (Marco, 10 Dec).
   `at`, `box`, `changing` (bind): the image on view, its box, and whether
   one image is giving way to another (the holder's caption follows).
 -->
@@ -117,7 +117,7 @@
       bind:this={box}
       style:--ratio={image.ratio}
       aria-label={(image.alt || 'Image') + (figures.length > 1 ? ` (${at + 1} of ${figures.length})` : '') + ' — see it larger'}
-      use:word={many ? `Open ${nth(0)}` : 'Open'}
+      use:word={'Open'}
       onclick={(e) => {
         if (e.detail) e.currentTarget.blur(); // (a click leaves no focus behind; the keyboard keeps it)
         tap(open)();
