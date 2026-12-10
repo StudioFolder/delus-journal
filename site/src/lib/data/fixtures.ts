@@ -84,13 +84,15 @@ export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: 
 // A block: a paragraph (a plain string, or inline pieces), a quote
 // (Sanity: the Quote style), a chapter title (Sanity: the Heading style)
 // or a figure (Sanity: an image between two paragraphs), placed after the
-// paragraph that refers to it.
+// paragraph that refers to it, or a gallery (Sanity: a Gallery, 10 Dec:
+// several images in one place, in the text, one at a time).
 export type Block =
   | string
   | Inline[]
   | {quote: string | Inline[]}
   | {heading: string}
-  | {figure: Figure};
+  | {figure: Figure}
+  | {gallery: Figure[]};
 
 // One entry of an issue's table of contents (Sanity's contribution):
 // its title, its URL name (`slug`, made from the title as the CMS does:

@@ -10,6 +10,7 @@
  * to an article in a text (the miniature in the margin: ArticleBody).
  */
 import {issues, type Block, type Img, type Inline, type Issue} from './fixtures.ts';
+import {figuresOf} from './blocks.ts';
 import {articleHref} from './format.ts';
 
 const formats = [4 / 5, 3 / 2, 1, 2 / 3, 16 / 9, 3 / 4];
@@ -18,7 +19,7 @@ const formats = [4 / 5, 3 / 2, 1, 2 / 3, 16 / 9, 3 / 4];
 export function entryImage(issue: Issue, place: number): {ratio: number; image?: Img} {
   const piece = place ? issue.contributions[place - 1] : issue.editorial;
   if (piece?.cover) return {ratio: Math.round((piece.cover.width / piece.cover.height) * 1000) / 1000, image: piece.cover};
-  const figure = (piece?.body ?? []).flatMap((b) => (typeof b === 'object' && !Array.isArray(b) && 'figure' in b ? [b.figure] : [])).find((f) => f.image);
+  const figure = (piece?.body ?? []).flatMap(figuresOf).find((f) => f.image);
   return figure?.image ? {ratio: figure.ratio, image: figure.image} : {ratio: formats[place % formats.length]};
 }
 

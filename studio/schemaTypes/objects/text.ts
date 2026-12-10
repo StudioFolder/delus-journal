@@ -127,7 +127,36 @@ const textBlock = defineArrayMember({
     ],
   },
 })
-const richMembers = [textBlock, defineArrayMember({type: 'figure'})]
+// A GALLERY (Marco, 10 Dec): several images in one place of the text,
+// shown one at a time, large, between the paragraphs (always in the text,
+// never in the margin) — for a piece with more images than its margin
+// holds. Each image as a figure: its alternative text, letter, caption,
+// credit (its Place doesn't apply here).
+const gallery = defineArrayMember({
+  type: 'object',
+  name: 'gallery',
+  title: 'Gallery',
+  fields: [
+    defineField({
+      name: 'images',
+      title: 'Images',
+      type: 'array',
+      of: [defineArrayMember({type: 'figure'})],
+      options: {layout: 'grid'},
+      description: 'Shown one at a time, large, between the paragraphs; the reader goes from one to the next. Drag several files onto the list to add them at once.',
+      validation: (r) => r.min(2).warning('A gallery is for two images or more (one image: add it as an image)'),
+    }),
+  ],
+  preview: {
+    select: {images: 'images', media: 'images.0.asset'},
+    prepare: ({images, media}) => ({
+      title: 'Gallery',
+      subtitle: `${images?.length ?? 0} image${images?.length === 1 ? '' : 's'}`,
+      media,
+    }),
+  },
+})
+const richMembers = [textBlock, defineArrayMember({type: 'figure'}), gallery]
 export const richText = defineType({
   name: 'richText',
   title: 'Text',

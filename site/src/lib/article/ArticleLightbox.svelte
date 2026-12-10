@@ -45,7 +45,8 @@
   miniatures are found by their place among the figures of the text
   (`inText`; `data-figure`, ArticleFigure) — or, elsewhere, `landing`
   says where the image goes back to (What's On: the news item's own
-  image, which then shows the one last seen; Marco, 8 Dec). `first`: how
+  image, which then shows the one last seen; Marco, 8 Dec; an article's
+  gallery, 10 Dec — for its images only, the others found as before). `first`: how
   wide the miniatures are on the screen (Picture's `sizes`), so the
   large image starts from the copy already loaded.
 -->
@@ -153,9 +154,10 @@
     plain = phase === 'grid';
     // Back onto the miniature of the figure on view: if it is another one
     // than the one that was opened, the text goes to its passage first
-    const own = landing
-      ? landing(figure)
-      : document.querySelector<HTMLElement>(`[data-figure="${inText.indexOf(figure)}"] .image`);
+    // (`landing` may know nothing of it — an article's figure that is not
+    // in a gallery: then the page's figure itself)
+    const own =
+      landing?.(figure) ?? document.querySelector<HTMLElement>(`[data-figure="${inText.indexOf(figure)}"] .image`);
     await tick(); // (what `landing` changed is drawn before it is measured)
     if (own && own !== miniature) {
       miniature = own;

@@ -209,6 +209,13 @@ function textOf(text: Pt): {body: Block[]; notes: Inline[][]} {
     if (b._type === 'figure') {
       const figure = figureOf(b);
       if (figure) body.push({figure});
+    } else if (b._type === 'gallery') {
+      // (always in the text; its images that have their file)
+      const gallery = (((b as Doc).images ?? []) as Doc[])
+        .map(figureOf)
+        .filter((f): f is Figure => !!f)
+        .map((f) => ({...f, inText: true}));
+      if (gallery.length) body.push({gallery});
     } else if (b._type === 'block') {
       const block = b as PtBlock;
       if (block.style === 'h3') body.push({heading: plain(block)});

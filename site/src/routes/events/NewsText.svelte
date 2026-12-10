@@ -39,6 +39,7 @@
     item's images, each centred in it: nothing below moves while browsing.
     The keyboard: the image takes the focus, Enter opens, the arrow keys
     browse; on touch screens a swipe browses, a tap opens.
+    (#lib/image/Gallery.svelte, shared with the articles' galleries, 10 Dec.)
   - While the gallery is open (`hidden`), the text fades out.
 -->
 <script lang="ts" module>
@@ -49,15 +50,12 @@
 </script>
 
 <script lang="ts">
-  import {tick} from 'svelte';
   import type {Figure, Inline, Post} from '#lib/data/fixtures.ts';
   import {fullDate, issueLabel} from '#lib/data/format.ts';
   import Inlines from '#lib/article/Inlines.svelte';
   import Blocks from '#lib/type/Blocks.svelte';
-  import Picture from '#lib/image/Picture.svelte';
+  import Gallery from '#lib/image/Gallery.svelte';
   import Acronyms from '#lib/type/Acronyms.svelte';
-  import {word} from '#lib/pointer/word.svelte.ts';
-  import {time} from '#lib/motion/time.ts';
 
   let {
     post,
@@ -71,51 +69,6 @@
   } = $props();
 
   const figures = $derived(post.images ?? []);
-  let at = $state(0); // the image on view
-  const image = $derived(figures[at]);
-  // The tallest image's proportions: the space kept for all of them
-  const tallest = $derived(Math.min(...figures.map((f) => f.ratio)));
-  let box = $state<HTMLElement>();
-  let changing = $state(false);
-
-  // To the next image (1) or the one before (-1), round and round
-  async function step(by: number) {
-    if (changing || figures.length < 2) return;
-    changing = true; // the image fades out…
-    await new Promise((done) => setTimeout(done, time('--fade-out-time')));
-    at = (at + by + figures.length) % figures.length;
-    await tick();
-    changing = false; // …and the other one fades in
-  }
-  function open() {
-    if (!box || !image) return;
-    onopen?.(figures, image, box, (figure) => {
-      at = Math.max(0, figures.indexOf(figure));
-      return box!;
-    });
-  }
-  function keys(e: KeyboardEvent) {
-    if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'ArrowLeft') step(-1);
-  }
-
-  // SWIPE (touch screens): to the left the next image, to the right the
-  // one before; the tap that ends a swipe doesn't open
-  let down: number | undefined;
-  let swiped = false;
-  function press(e: PointerEvent) {
-    down = e.pointerType === 'touch' ? e.clientX : undefined;
-    swiped = false;
-  }
-  function release(e: PointerEvent) {
-    if (down === undefined) return;
-    const moved = e.clientX - down;
-    down = undefined;
-    if (Math.abs(moved) < 40) return;
-    swiped = true;
-    step(moved < 0 ? 1 : -1);
-  }
-  const tap = (act: () => void) => () => (swiped ? (swiped = false) : act());
   // When and Where (an event's), Related issue and Link: each under its title
   const site = (href: string) => {
     try {
@@ -142,46 +95,8 @@
     <time class="label" datetime={post.date}>{fullDate(post.date)}</time>
     <h2 class="display"><Inlines parts={post.title} /></h2>
   </header>
-  {#if image}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="gallery" style:--tallest={tallest} onpointerdown={press} onpointerup={release}>
-      {#if figures.length > 1}
-        <button
-          type="button"
-          class="beside"
-          aria-label="Previous image"
-          tabindex="-1"
-          onclick={tap(() => step(-1))}
-          use:word={'Previous'}
-        ></button>
-      {/if}
-      <button
-        type="button"
-        class="image"
-        class:changing
-        bind:this={box}
-        style:--ratio={image.ratio}
-        aria-label={(image.alt || 'Image') + (figures.length > 1 ? ` (${at + 1} of ${figures.length})` : '') + ' — see it larger'}
-        use:word={'Open'}
-        onclick={(e) => {
-          if (e.detail) e.currentTarget.blur(); // (a click leaves no focus behind; the keyboard keeps it)
-          tap(open)();
-        }}
-        onkeydown={keys}
-      >
-        {#key image}<Picture image={image.image} sizes={IMAGE_SIZES} />{/key}
-      </button>
-      {#if figures.length > 1}
-        <button
-          type="button"
-          class="beside"
-          aria-label="Next image"
-          tabindex="-1"
-          onclick={tap(() => step(1))}
-          use:word={'Next'}
-        ></button>
-      {/if}
-    </div>
+  {#if figures.length}
+    <div class="images"><Gallery {figures} sizes={IMAGE_SIZES} {onopen} /></div>
   {/if}
   <Blocks blocks={post.body ?? []} />
   {#if facts.length}
@@ -255,69 +170,16 @@
     pointer-events: none;
     transition-duration: var(--fade-out-time);
   }
-  /* The image and, beside it, the two sides (the whole width of the text);
-     as tall as the tallest image of the item (--tallest: its proportions) */
-  .gallery {
-    container-type: inline-size;
-    /* the tallest image's box: half the width high for a vertical one, less
-       for a horizontal one — the width over that height */
-    aspect-ratio: max(2, 2 * var(--tallest));
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    margin-bottom: calc(4 * var(--u)); /* two lines in all before the text */
-    touch-action: pan-y; /* sideways the finger is ours: the swipe */
-  }
-  .beside {
-    align-self: stretch;
-  }
-  .beside:first-child {
-    grid-column: 1;
-  }
-  .beside:last-child {
-    grid-column: 3;
-  }
-  /* Inside a square box half the text's width: the width is the box's for
-     a horizontal image, less for a vertical one (--ratio = width / height) */
-  .image {
-    grid-column: 2;
-    display: block;
-    width: calc(50cqw * min(1, var(--ratio)));
-    aspect-ratio: var(--ratio);
-    position: relative;
-    background: color-mix(in srgb, var(--ink) calc(var(--lit) * var(--lit-tint)), var(--band));
-    transition: opacity var(--fade-time) ease;
-  }
-  .image.changing {
-    opacity: 0;
-    transition-duration: var(--fade-out-time);
-  }
-  /* Under the pointer, softly, a touch of ink on the box and the image a
-     little dimmer (as an article's figure) */
-  @media (hover: hover) {
-    .image {
-      transition:
-        opacity var(--fade-time) ease,
-        --lit var(--hover);
-    }
-    .image:hover,
-    .image:focus-visible {
-      --lit: 1;
-    }
+  /* The images (the gallery: #lib/image/Gallery.svelte): two lines in all
+     before the text */
+  .images {
+    margin-bottom: calc(4 * var(--u));
   }
 
   @media (max-width: 767px) {
     article {
       padding-left: 0;
       grid-template-columns: 100%;
-    }
-    /* Phone: the square box as wide as the text (the sides, Previous and
-       Next, are the swipe's there), so the space as tall as that */
-    .gallery {
-      aspect-ratio: max(1, var(--tallest));
-    }
-    .image {
-      width: calc(100cqw * min(1, var(--ratio)));
     }
   }
   /* Narrow and Phone: one under the other */

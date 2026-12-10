@@ -38,7 +38,9 @@ const block = (b: Block) =>
       ? inline(b.quote)
       : 'heading' in b
         ? b.heading
-        : plain(b.figure.caption);
+        : 'gallery' in b
+          ? b.gallery.map((f) => plain(f.caption)).join(' ')
+          : plain(b.figure.caption);
 
 // A block of a news text: a paragraph, a heading, a list (one item per line)
 const newsBlock = (b: NewsBlock) =>

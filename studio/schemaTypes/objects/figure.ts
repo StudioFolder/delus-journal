@@ -32,7 +32,9 @@ export const figure = defineType({
         direction: 'horizontal',
       },
       initialValue: 'margin',
-      hidden: ({path}) => !['contributions', 'editorial'].includes(String(path[0])) || !path.includes('text'),
+      // (nor in a gallery: always in the text)
+      hidden: ({path}) =>
+        !['contributions', 'editorial'].includes(String(path[0])) || !path.includes('text') || path.includes('images'),
     }),
     // Formatted (italics for titles, links), not plain text
     defineField({name: 'caption', title: 'Caption', type: 'simpleText'}),

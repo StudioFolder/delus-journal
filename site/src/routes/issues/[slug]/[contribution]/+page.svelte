@@ -97,17 +97,18 @@
   import Find from '#lib/search/Find.svelte';
   import ArticlePill from '#lib/article/ArticlePill.svelte'; // a trial (Phone)
   import {plain} from '#lib/data/format.ts';
+  import {figuresOf} from '#lib/data/blocks.ts';
 
   let {data} = $props();
   let onView = $state<number[]>([]); // the note numbers on the screen
   let titleOnView = $state(true); // the title in the text is on the screen
   let lightbox: ArticleLightbox;
+  let body = $state<ArticleBody>(); // (its galleries: where a closing image goes back to)
   // The figures of the article as they come in the text, and in the
   // order of the gallery: by letter; the ones without a letter (the text
   // doesn't refer to them) after, as they come
-  const inText = $derived(
-    (data.contribution.body ?? []).flatMap((b) => (typeof b === 'object' && 'figure' in b ? [b.figure] : []))
-  );
+  // (a gallery's images in their order, among the others: ArticleBody)
+  const inText = $derived((data.contribution.body ?? []).flatMap(figuresOf));
   const figures = $derived(
     inText.toSorted((a, b) =>
       a.label && b.label ? a.label.localeCompare(b.label) : a.label ? -1 : b.label ? 1 : 0
@@ -227,6 +228,7 @@
       {/if}
       {#if data.contribution.body}
         <ArticleBody
+          bind:this={body}
           blocks={data.contribution.body}
           notes={data.contribution.notes}
           photos={data.contribution.kind === 'photoEssay'}
@@ -249,7 +251,7 @@
   </article>
 </Panel>
 
-<ArticleLightbox bind:this={lightbox} {figures} {inText} bind:hidden={textHidden} />
+<ArticleLightbox bind:this={lightbox} {figures} {inText} landing={(f) => body?.land(f)} bind:hidden={textHidden} />
 
 <!-- The words found, marked in the text: arriving from the search, or
      typed in the search within the article -->

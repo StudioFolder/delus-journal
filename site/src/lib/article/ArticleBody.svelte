@@ -27,6 +27,11 @@
     large, in the column, between the paragraphs, where it stands among
     them (ArticleFigure, `inText`), on every screen; the margin's
     figures go on around it.
+  - A gallery (ArticleGallery; Sanity: a Gallery, 10 Dec): several
+    images in one place, in the text as a figure "In the text", one at a
+    time. Its images are figures of the article as any other (their
+    places among the figures, data-figure; the large view's sequence).
+    In a photo essay its images join the grid, in their order.
     In a photo essay (`photos`) the figures are not in the margin nor
     among the paragraphs: they come all together after the text, in
     their order, as a grid — as the images of an issue: four per row
@@ -67,6 +72,8 @@
   import {mount, onMount, tick, unmount} from 'svelte';
   import Inlines from './Inlines.svelte';
   import ArticleFigure from './ArticleFigure.svelte';
+  import ArticleGallery from './ArticleGallery.svelte';
+  import {figuresOf} from '#lib/data/blocks.ts';
   import {time} from '#lib/motion/time.ts';
   import ArticleNote from './ArticleNote.svelte';
   import type {Block, Figure, Img, Inline} from '#lib/data/fixtures.ts';
@@ -115,11 +122,28 @@
   // does the rest): level with the line that names it, and never on the
   // figure before it. `tops[i]`: for the block i, when it is a figure.
   let tops = $state<(number | undefined)[]>([]);
-  // The blocks that are figures: a figure's place among them is its name
-  // on the page (data-figure), by which the gallery finds its miniature
+  // The blocks that are figures (not galleries: those are in the text)
   const figureBlocks = $derived(
     blocks.flatMap((b, i) => (typeof b === 'object' && 'figure' in b ? [i] : []))
   );
+  // All the figures, as they come (a gallery's images in their order), and
+  // where each block's first one is among them: its name on the page
+  const all = $derived(blocks.flatMap(figuresOf));
+  const firstOf = $derived(
+    blocks.reduce<{at: number[]; n: number}>(
+      (acc, b, i) => ((acc.at[i] = acc.n), (acc.n += figuresOf(b).length), acc),
+      {at: [], n: 0}
+    ).at
+  );
+  // THE GALLERIES (`galleries[i]`, for the block i). Closing the large
+  // view on one of a gallery's images, the page asks for it here (`land`):
+  // the gallery shows it, its box is where the image goes back to
+  // (nothing: not a gallery's — the page finds the figure itself)
+  let galleries = $state<ArticleGallery[]>([]);
+  export function land(figure: Figure): HTMLElement | undefined {
+    const i = blocks.findIndex((b) => typeof b === 'object' && 'gallery' in b && b.gallery.includes(figure));
+    return i < 0 ? undefined : galleries[i]?.land(figure);
+  }
   // …and those of them in the margin (not "In the text"): the ones placed
   const marginBlocks = $derived(figureBlocks.filter((i) => !(blocks[i] as {figure: Figure}).figure.inText));
 
@@ -339,15 +363,16 @@
     {:else if 'quote' in block}
       <blockquote data-block={i}><Inlines parts={block.quote} sc={false} /></blockquote>
     {:else if 'figure' in block}
-      {#if !photos}<ArticleFigure figure={block.figure} id={figureBlocks.indexOf(i)} top={tops[i]} covered={covered.includes(i)} onopen={(el) => onfigure?.(block.figure, el)} />{/if}
+      {#if !photos}<ArticleFigure figure={block.figure} id={firstOf[i]} top={tops[i]} covered={covered.includes(i)} onopen={(el) => onfigure?.(block.figure, el)} />{/if}
+    {:else if 'gallery' in block}
+      {#if !photos}<ArticleGallery figures={block.gallery} id={firstOf[i]} bind:this={galleries[i]} onopen={(figure, el) => onfigure?.(figure, el)} />{/if}
     {:else}
       <h2>{block.heading}</h2>
     {/if}
   {/each}
   {#if photos}
     <div class="photos image-grid">
-      {#each figureBlocks as i, n (i)}
-        {@const figure = (blocks[i] as {figure: Figure}).figure}
+      {#each all as figure, n (n)}
         <div class="cell"><ArticleFigure {figure} photo id={n} onopen={(el) => onfigure?.(figure, el)} /></div>
       {/each}
     </div>
