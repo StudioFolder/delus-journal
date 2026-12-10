@@ -12,6 +12,15 @@
  * dot. Nothing else is kept (no IP address). A hidden field left empty by
  * people (`website`): filled in, it is a bot, told it went through.
  *
+ * POST /api/newsletter — the address typed in the newsletter's field
+ * (site/src/lib/newsletter/): the same checks (the address's rule,
+ * Turnstile, the bots' field), then kept in Sanity as a Newsletter
+ * subscriber (studio/schemaTypes/documents/subscriber.ts), private in the
+ * same way. Its ID is made from the address: sent twice, it is kept once,
+ * and the answer is the same — the page never says whether an address was
+ * already there. No newsletter service yet (Johanna, 10 Dec): the list is
+ * only kept.
+ *
  * Secrets (Worker → Settings → Variables and Secrets; never in the repo):
  * SANITY_TOKEN (the "Support form" token, Editor) and TURNSTILE_SECRET.
  * Locally (wrangler dev): the same names in .dev.vars (gitignored).
@@ -31,7 +40,9 @@ const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (new URL(request.url).pathname === '/api/support') return support(request, env);
+    const {pathname} = new URL(request.url);
+    if (pathname === '/api/support') return support(request, env);
+    if (pathname === '/api/newsletter') return newsletter(request, env);
     return env.ASSETS.fetch(request);
   }
 };
@@ -71,6 +82,32 @@ async function support(request: Request, env: Env): Promise<Response> {
   if (!(await human(sent.turnstile, request.headers.get('cf-connecting-ip'), env.TURNSTILE_SECRET)))
     return answer(403, {ok: false, error: 'turnstile'});
   return (await keep(fields, env.SANITY_TOKEN))
+    ? answer(200, {ok: true})
+    : answer(502, {ok: false, error: 'cms'});
+}
+
+// The newsletter's field: one address (the checks before it as support()'s)
+async function newsletter(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return answer(405, {ok: false, error: 'method'}, {allow: 'POST'});
+  if (request.headers.get('origin') !== new URL(request.url).origin) return answer(403, {ok: false, error: 'origin'});
+  if (!env.SANITY_TOKEN || !env.TURNSTILE_SECRET) return answer(503, {ok: false, error: 'setup'});
+
+  const body = await request.text();
+  if (body.length > 4000) return answer(413, {ok: false, error: 'size'});
+  let sent: Record<string, unknown>;
+  try {
+    sent = JSON.parse(body);
+  } catch {
+    return answer(400, {ok: false, error: 'form'});
+  }
+  if (!sent || typeof sent !== 'object' || Array.isArray(sent)) return answer(400, {ok: false, error: 'form'});
+  if (sent.website) return answer(200, {ok: true}); // (the bots' field)
+
+  const email = typeof sent.email === 'string' && sent.email.length <= TEXTS.email ? sent.email.trim().toLowerCase() : '';
+  if (!EMAIL.test(email)) return answer(400, {ok: false, error: 'form'});
+  if (!(await human(sent.turnstile, request.headers.get('cf-connecting-ip'), env.TURNSTILE_SECRET)))
+    return answer(403, {ok: false, error: 'turnstile'});
+  return (await subscribe(email, env.SANITY_TOKEN))
     ? answer(200, {ok: true})
     : answer(502, {ok: false, error: 'cms'});
 }
@@ -176,6 +213,24 @@ async function keep(fields: Record<string, string | number>, token: string): Pro
       method: 'POST',
       headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
       body: JSON.stringify({mutations: [{create: doc}]})
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Kept as a Newsletter subscriber, once: the ID is the address's SHA-256
+// (an address already there is left as it is, with its first date)
+async function subscribe(email: string, token: string): Promise<boolean> {
+  try {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+    const id = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const doc = {_id: `subscriber.${id}`, _type: 'subscriber', email, received: new Date().toISOString()};
+    const r = await fetch(`${SANITY}/mutate/${DATASET}`, {
+      method: 'POST',
+      headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
+      body: JSON.stringify({mutations: [{createIfNotExists: doc}]})
     });
     return r.ok;
   } catch {

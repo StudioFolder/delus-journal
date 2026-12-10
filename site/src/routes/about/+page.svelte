@@ -32,6 +32,7 @@
   import Logos from '#lib/type/Logos.svelte';
   import Credits from '#lib/type/Credits.svelte';
   import Newsletter from '#lib/newsletter/Newsletter.svelte';
+  import {place} from '#lib/support/turnstile.ts';
 </script>
 
 {#snippet supporters(by: NonNullable<typeof about.supporters>)}
@@ -73,7 +74,14 @@
 
 <Newsletter i={1 + about.credits.length} />
 
+<!-- Turnstile's widget for the newsletter's field (invisible: nothing
+     shows), once the field is used — as on the Support page -->
+<div class="turnstile" use:place></div>
+
 <style>
+  .turnstile {
+    position: absolute;
+  }
   .about {
     width: 100%;
     display: grid;

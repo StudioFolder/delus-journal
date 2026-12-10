@@ -1,6 +1,6 @@
 /**
- * TURNSTILE — Cloudflare's check that a person, not a program, sends the
- * Support form; invisible (the widget's mode, set in Cloudflare: nothing
+ * TURNSTILE — Cloudflare's check that a person, not a program, sends a
+ * form (the Support page's, the newsletter's field); invisible (the widget's mode, set in Cloudflare: nothing
  * is shown). Its script is loaded only once the form is first used
  * (`start`, on the first focus in it), not for every visit to the page.
  * The widget lives in a box the page gives it (`place`); it hands over a
@@ -46,11 +46,22 @@ let widget: string | null = null;
 let current = ''; // the latest token, unused
 let waiting: ((token: string) => void)[] = [];
 
-/** The box the widget lives in (the Support page), as an action */
+/**
+ * The box the widget lives in, as an action: each page with a form gives
+ * its own (Support, About). Going from one such page to the other, the
+ * page left is taken away only once it has faded out — after the new
+ * one has placed its box: so a box arriving takes over (the widget of
+ * the box before it is removed), and a box leaving clears only what is
+ * still its own.
+ */
 export function place(node: HTMLElement) {
+  if (widget) api?.remove(widget);
+  widget = null;
+  current = '';
   box = node;
   return {
     destroy() {
+      if (box !== node) return;
       if (widget) api?.remove(widget);
       box = widget = null;
       current = '';

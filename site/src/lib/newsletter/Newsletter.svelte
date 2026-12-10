@@ -23,12 +23,32 @@
   (no panel of its own), shown on Phone only; the one in its panel is
   shown on the other screens only.
 
-  No newsletter service yet: the form only checks the address and sends
-  nothing.
+  SENDING (10 Dec). No newsletter service yet (Johanna): the address is
+  only kept, for the editors, in the Studio's Newsletter subscribers — sent
+  to the site's Worker (worker/index.ts, /api/newsletter), with Turnstile's
+  token (support/turnstile.ts: the page that shows the field places the
+  widget's box, as About does) and the field no one sees (the bots').
+  What the visitor sees (Marco, 10 Dec):
+  - Enter, or the arrow: while the address is on its way it stands at half
+    strength, and can't be changed;
+  - kept: the arrow gives way to a check mark, drawn in its place (the
+    mark of Cite.svelte's `tick`: same size, stroke and timing, --icon),
+    while the address fades out (--fade-time), leaving the field empty;
+    after a moment (--copied-time) the mark fades out too. Typing again
+    sends it away at once. A screen reader hears "Thank you for
+    subscribing";
+  - not kept: no mark; the address stays, and under the line, where what
+    is wrong is said, the Support form's words (FAILED) — gone at the next
+    letter typed.
+  Where there is no Worker (npm run dev) it always fails.
 -->
 <script lang="ts">
+  import {onDestroy} from 'svelte';
   import Panel from '#lib/grid/Panel.svelte';
   import {leave} from '#lib/motion/leave.ts';
+  import {time} from '#lib/motion/time.ts';
+  import {FAILED} from '#lib/support/request.svelte.ts';
+  import {renew, start, token} from '#lib/support/turnstile.ts';
   import {page} from '$app/state';
 
   let {i = 0, inline = false}: {i?: number; inline?: boolean} = $props();
@@ -42,22 +62,70 @@
   );
   let flagged = $state(false); // the problem is said
   let said = $state(''); // what was said last: stays while it fades out
+  // The sending: on its way, kept (the mark stands), or not kept
+  let phase = $state<'' | 'sending' | 'kept' | 'failed'>('');
+  let leaving = $state(false); // the address kept is fading out
+  let website = $state(''); // (the bots' field)
+  let back: ReturnType<typeof setTimeout>;
+  let empty: ReturnType<typeof setTimeout>;
+  onDestroy(() => (clearTimeout(back), clearTimeout(empty)));
   const flag = () => {
     flagged = !!problem;
-    if (flagged) said = problem;
+    if (flagged) {
+      said = problem;
+      if (phase === 'failed') phase = '';
+    }
   };
-  // typing: the problem said goes once solved — or changed
-  const typed = () => flagged && problem !== said && (flagged = false);
+  // typing: the problem said goes once solved — or changed; so does what
+  // was said of the last sending, and its mark
+  function typed() {
+    if (phase === 'failed' || phase === 'kept') {
+      clearTimeout(back);
+      phase = '';
+    }
+    if (flagged && problem !== said) flagged = false;
+  }
   // leaving: small letters, no spaces at either end; what is wrong with
   // what was typed (not a field left empty)
   function left() {
     value = value.trim().toLowerCase();
     if (value) flag();
   }
-  // sending: no service yet — only what is wrong is said
-  function send(e: SubmitEvent) {
+  // sending: what is wrong is said; else the address goes to the Worker
+  async function send(e: SubmitEvent) {
     e.preventDefault();
+    if (phase === 'sending' || leaving) return;
+    value = value.trim().toLowerCase();
     flag();
+    if (flagged) return;
+    clearTimeout(back);
+    phase = 'sending';
+    let ok = false;
+    try {
+      const turnstile = await token();
+      const r = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({email: value, website, turnstile})
+      });
+      ok = r.ok && ((await r.json()) as {ok?: boolean}).ok === true;
+    } catch {
+      ok = false;
+    }
+    renew();
+    if (!ok) {
+      said = FAILED;
+      phase = 'failed';
+      return;
+    }
+    // kept: the mark is drawn, the address fades out and is then gone
+    phase = 'kept';
+    leaving = true;
+    empty = setTimeout(() => {
+      value = '';
+      leaving = false;
+    }, time('--fade-time'));
+    back = setTimeout(() => phase === 'kept' && (phase = ''), time('--copied-time'));
   }
 </script>
 
@@ -65,34 +133,53 @@
   <form
     class="newsletter fade"
     class:inline
-    class:wrong={flagged}
+    class:wrong={flagged || phase === 'failed'}
+    class:sending={phase === 'sending'}
+    class:kept={phase === 'kept'}
     style:--i={i}
     novalidate
     onsubmit={send}
+    onfocusin={() => start().catch(() => {})}
     out:leave|global
   >
     <label class="label" for="{id}-email">Subscribe to our newsletter</label>
+    <!-- (the bots' field: out of sight, out of the tab order) -->
+    <input class="trap" name="extra" tabindex="-1" autocomplete="off" aria-hidden="true" bind:value={website} />
     <div class="field">
       <input
         id="{id}-email"
+        class:leaving
         type="email"
         name="email"
         bind:value
         oninput={typed}
         onblur={left}
+        readonly={phase === 'sending' || leaving}
         aria-invalid={flagged}
-        aria-describedby={flagged ? `${id}-said` : undefined}
+        aria-describedby={flagged || phase === 'failed' ? `${id}-said` : undefined}
         inputmode="email"
         autocomplete="email"
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="send"
       />
-      <button type="submit" class:typed={value !== ''} aria-label="Subscribe"></button>
+      <!-- The arrow and the mark in one place -->
+      <span class="end">
+        <button
+          type="submit"
+          class:typed={value !== ''}
+          aria-label="Subscribe"
+          aria-disabled={phase === 'sending'}
+        ></button>
+        <svg class="mark" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M1.5 6.5 4.5 9.5 10.5 2.5" pathLength="1" />
+        </svg>
+      </span>
     </div>
-    <div class="said" class:open={flagged}>
+    <div class="said" class:open={flagged || phase === 'failed'}>
       <p id="{id}-said"><span>{said}</span></p>
     </div>
+    <span class="unseen" role="status">{phase === 'kept' ? 'Thank you for subscribing' : phase === 'failed' ? FAILED : ''}</span>
     <!-- Gives the form its width: two columns and the footer's tagline -->
     <span class="measure" aria-hidden="true">{page.data.site.tagline}</span>
   </form>
@@ -172,6 +259,24 @@
     text-transform: lowercase;
     outline: none;
     appearance: none;
+    transition: opacity var(--hover);
+  }
+  /* On its way: at half strength. Kept: it fades out (then the field is
+     emptied: send()) */
+  .sending input:not(.trap) {
+    opacity: 0.5;
+  }
+  input.leaving {
+    opacity: 0;
+    transition: opacity var(--fade-time) ease;
+  }
+  /* (the bots' field, as the Support form's) */
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
   /* The browser's own colours for what it fills in itself: none */
   input:autofill,
@@ -183,10 +288,19 @@
   /* The return arrow (↵, drawn: neither font has a plain one), 1.5 units
      square, quiet → full ink under the pointer; it fades in once something
      has been typed */
-  button {
+  .end {
     flex: none;
+    display: grid;
     width: calc(1.5 * var(--u));
     height: calc(1.5 * var(--u));
+  }
+  button,
+  .mark {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+  }
+  button {
     background: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-quiet));
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.25'%3E%3Cpath d='M10.5 1.5v5.5H2M5 4 2 7l3 3'/%3E%3C/svg%3E")
       center / contain no-repeat;
@@ -201,6 +315,51 @@
   button:not(.typed) {
     opacity: 0;
     pointer-events: none;
+  }
+  .sending button {
+    pointer-events: none;
+  }
+  /* Kept: the arrow fades out at once and the check mark is drawn in its
+     place (as Cite.svelte's `tick`: drawn in SVG — a mask can't be drawn
+     stroke by stroke — stroke 1.25, as the other icons; --icon, as every
+     icon that changes state), in full ink; when its moment is over it
+     fades out, and is undrawn once faded */
+  .kept button {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade-out-time) ease 0s;
+  }
+  .mark {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade-out-time) ease 0s;
+  }
+  .mark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0s linear var(--fade-out-time);
+  }
+  .kept .mark {
+    opacity: 1;
+    transition: none;
+  }
+  .kept .mark path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--icon) var(--fade-out-time);
+  }
+  /* Heard, not seen */
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* What is wrong: under the line, moving nothing — it fades in and out

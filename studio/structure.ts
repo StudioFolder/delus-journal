@@ -36,6 +36,23 @@ const requests = (S: any) =>
         )
     )
 
+// The addresses the newsletter's field sent (the About page), newest
+// first. Nothing can be made here (no + button): they come only from the
+// site. To take someone off the list: open the address, ⋯ → Delete.
+const subscribers = (S: any) =>
+  S.listItem()
+    .title('Newsletter subscribers')
+    .id('subscribers')
+    .child(
+      S.documentList()
+        .title('Newsletter subscribers')
+        .schemaType('subscriber')
+        .filter('_type == "subscriber"')
+        .defaultOrdering([{field: 'received', direction: 'desc'}])
+        .initialValueTemplates([])
+        .menuItems([])
+    )
+
 export const structure: StructureResolver = (S) =>
   S.list()
     .title('Content')
@@ -47,6 +64,7 @@ export const structure: StructureResolver = (S) =>
       singleton(S, 'about', 'About'),
       singleton(S, 'support', 'Support'),
       requests(S),
+      subscribers(S),
       singleton(S, 'shop', 'Shop'),
       S.divider(),
       singleton(S, 'imprint', 'Imprint'),
