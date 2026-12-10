@@ -402,8 +402,9 @@ function highlightOf(h: Doc): Highlight | undefined {
     // (`h._ref`: until 8 Dec an issue highlight was the bare reference)
     const slug = issue(h.issue?._ref ?? h._ref);
     // its video, in place of its cover (10 Dec): the standard file is
-    // the one needed, the sharp one comes with it
-    const small = files.get(h.video?.small?.asset?._ref)?.url;
+    // the one needed, the sharp one comes with it — unless switched off
+    // (the highlight's "Show the cover instead": the files stay in the CMS)
+    const small = h.video?.off ? undefined : files.get(h.video?.small?.asset?._ref)?.url;
     const large = files.get(h.video?.large?.asset?._ref)?.url;
     const video = small ? {video: {small, ...(large && {large})}} : {};
     return slug ? {_type: 'issueHighlight', issue: slug, ...own, ...video} : undefined;

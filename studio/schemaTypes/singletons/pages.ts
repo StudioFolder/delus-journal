@@ -246,6 +246,7 @@ const shorterText = {
 // by docs/sources/video-import/convert.py: the standard one (H.264,
 // 1920 px), which every browser plays, and the sharp one (HEVC, 2560 px),
 // used where the browser plays it and the screen needs it.
+// A switch puts the cover back without removing the files (10 Dec).
 const video = defineField({
   name: 'video',
   title: 'Video',
@@ -253,6 +254,13 @@ const video = defineField({
   description:
     'Optional: plays across the whole background of the home page, in place of the cover. Phones always show the cover. Upload the two files made by the conversion.',
   fields: [
+    defineField({
+      name: 'off',
+      title: 'Show the cover instead',
+      type: 'boolean',
+      initialValue: false,
+      description: 'On: the home page shows the cover, and the files stay here for later.',
+    }),
     defineField({
       name: 'small',
       title: 'Standard file',
