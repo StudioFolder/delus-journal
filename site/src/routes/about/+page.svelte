@@ -103,6 +103,11 @@
     display: grid;
     gap: calc(2 * var(--u));
   }
+  /* (the copy for Phone, last of all: hidden here, as .mobile — .supporters
+     above would show it) */
+  .supporters.mobile {
+    display: none;
+  }
   .supporters h3 {
     margin: 0;
     font-weight: inherit;
@@ -163,6 +168,7 @@
     /* With the support of: 3 units from its title to the first logo
        (Marco, 10 Dec; 2 elsewhere) */
     .supporters.mobile {
+      display: grid;
       gap: calc(3 * var(--u));
     }
     .text,
