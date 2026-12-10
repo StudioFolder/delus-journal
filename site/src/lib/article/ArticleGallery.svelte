@@ -73,7 +73,7 @@
     <figcaption class="captions" class:changing>
       {#each figures as figure, i (i)}
         <span class="caption" class:shown={i === at} aria-hidden={i !== at}>
-          {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each wordsOf(figure) as word, w (w)}{#if !word.text.trim()}{#if word.text.includes('\n')}<br />{:else}{' '}{/if}{:else}<span
+          {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each wordsOf(figure) as word, w (w)}{#if !word.text.trim()}{#if word.text.includes('\n')}{#each word.text.split('\n').slice(1), b (b)}<br />{/each}{:else}{' '}{/if}{:else}<span
                 class:em={word.em}
                 >{#if acronym.test(word.text)}<Acronyms text={word.text} />{:else}{word.text}{/if}</span
               >{/if}{/each}

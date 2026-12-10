@@ -78,7 +78,7 @@
       return (em ? part.em : part)
         .split(/(\s+)/)
         .filter(Boolean)
-        .map((text) => (text.trim() ? {text, em, n: n++} : {text: text.includes('\n') ? '\n' : ' ', em, n: -1}));
+        .map((text) => (text.trim() ? {text, em, n: n++} : {text: ' ', em, n: -1, breaks: text.split('\n').length - 1}));
     });
   });
 </script>
@@ -111,7 +111,7 @@
   >
   {#if figure.label || words.length}
   <figcaption>
-    {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each words as word, i (i)}{#if word.n < 0}{#if word.text === '\n'}<br />{:else}{' '}{/if}{:else}<span
+    {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each words as word, i (i)}{#if word.n < 0}{#if word.breaks}{#each {length: word.breaks}, b (b)}<br />{/each}{:else}{' '}{/if}{:else}<span
           class="word"
           class:em={word.em}
           style:--n={word.n}

@@ -187,10 +187,11 @@ function simpleParts(text: Pt): Inline[] {
 const simple = (text: Pt) => (text?.length ? tidy(simpleParts(text)) : undefined);
 const plain = (block: PtBlock) => quotes((block.children ?? []).map((s) => s.text ?? '')).join('');
 // A caption's line breaks (Enter or Shift+Enter in the Studio; Marco, 10
-// Dec): one at a time, never an empty line, none at its start or end
+// Dec): each one as typed — two in a row, an empty line —, none at its
+// start or end
 function lineBreaks(parts: Inline[]): Inline[] {
-  const one = (t: string) => t.replace(/\s*\n\s*/g, '\n');
-  const out = parts.map((p) => (typeof p === 'string' ? one(p) : 'em' in p ? {em: one(p.em)} : p));
+  const lines = (t: string) => t.replace(/[^\S\n]*\n[^\S\n]*/g, '\n');
+  const out = parts.map((p) => (typeof p === 'string' ? lines(p) : 'em' in p ? {em: lines(p.em)} : p));
   const [first, last] = [out[0], out.at(-1)];
   if (typeof first === 'string') out[0] = first.trimStart();
   if (typeof last === 'string') out[out.length - 1] = last.trimEnd();
