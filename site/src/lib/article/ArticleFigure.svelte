@@ -68,8 +68,8 @@
   // only words with two capitals in a row go in small capitals (RA, UK)
   const acronym = /\p{Lu}{2,}/u;
 
-  // The caption word by word: each word (or the space between two), with
-  // its italics and its place in the cascade
+  // The caption word by word: each word (or the space between two, or a
+  // line break), with its italics and its place in the cascade
   const words = $derived.by(() => {
     let n = 0;
     return figure.caption.flatMap((part) => {
@@ -78,7 +78,7 @@
       return (em ? part.em : part)
         .split(/(\s+)/)
         .filter(Boolean)
-        .map((text) => (text.trim() ? {text, em, n: n++} : {text: ' ', em, n: -1}));
+        .map((text) => (text.trim() ? {text, em, n: n++} : {text: text.includes('\n') ? '\n' : ' ', em, n: -1}));
     });
   });
 </script>
@@ -111,7 +111,7 @@
   >
   {#if figure.label || words.length}
   <figcaption>
-    {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each words as word, i (i)}{#if word.n < 0}{' '}{:else}<span
+    {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each words as word, i (i)}{#if word.n < 0}{#if word.text === '\n'}<br />{:else}{' '}{/if}{:else}<span
           class="word"
           class:em={word.em}
           style:--n={word.n}

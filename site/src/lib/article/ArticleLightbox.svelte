@@ -373,6 +373,7 @@
     text-align: center;
     font: var(--type-note);
     color: var(--ink-quiet);
+    white-space: pre-line; /* its line breaks (the Studio's) */
     pointer-events: none;
   }
   /* The grid, as the images of an issue (routes/issues/[slug]): four
