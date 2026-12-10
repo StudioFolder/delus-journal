@@ -371,10 +371,21 @@
     .actions-mobile {
       display: block;
     }
+    /* The people over the title, one unit between their lines (Marco,
+       10 Dec: closer). Both in the article's first cell, the title a line
+       and a unit down (a margin: the people stay clickable and
+       selectable); the rest follows from the next row. (Before, a
+       negative margin under the people meant the same, but a row can't
+       be less than nothing: the title stayed the whole gap away) */
     .people-mobile {
       display: block;
-      margin-bottom: calc(-7 * var(--u)); /* one unit to the title */
+      grid-area: 1 / 1;
+      align-self: start;
       font: var(--type-text); /* as on the band */
+    }
+    article > :global(header) {
+      grid-area: 1 / 1;
+      margin-top: calc(4 * var(--u));
     }
     article {
       padding-left: 0;

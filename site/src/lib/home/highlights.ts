@@ -2,8 +2,9 @@
 // `Highlight`, as in the CMS — an issue, a news item or an article; nothing
 // else can be one): a line of labels in small capitals, then a text in the
 // large type (Marco, 15 Nov):
-// - issue: its number, then Buy ↗ (its Hatje Cantz link) or *forthcoming*;
-//   its abstract;
+// - issue: its number, then Read (its page; not while forthcoming —
+//   Marco, 10 Dec) and Buy ↗ (its Hatje Cantz link, as a pill), or
+//   *forthcoming*; its abstract;
 // - article: Read, then From Issue 01 (where it comes from); its abstract
 //   (its title where it has none, as an editors' note);
 // - news: its category, then its date (12.11.2026); its title.
@@ -20,8 +21,8 @@ import {entryImage} from '#lib/data/images.ts';
 import {articleHref, editorialHref, editorialTitle, fullDate, issueLabel, plainText} from '#lib/data/format.ts';
 
 /** One label: plain; a link (`href`; `external`: to another site, with
- *  the arrow ↗; `pill`: Buy, drawn as a pill — styles.css, BUY); or in
- *  italics (`em`) */
+ *  the arrow ↗; `pill`: Buy, drawn as a pill — styles.css, BUY);
+ *  or in italics (`em`) */
 export type Tag = {text: string; href?: string; external?: boolean; pill?: boolean; em?: boolean};
 
 export type Shown = {
@@ -80,6 +81,7 @@ export function shown(highlight: Highlight): Shown {
     kind: 'issue',
     tags: [
       number,
+      ...(forthcoming ? [] : [{text: 'Read', href: `/issues/${issue.slug}/`}]),
       ...(buyUrl
         ? [{text: 'Buy', href: buyUrl, external: true, pill: true}]
         : forthcoming

@@ -58,4 +58,18 @@
     mask: none;
     background: var(--band);
   }
+  /* Phone (Marco, 10 Dec): one logo a line, always, a line (4 units)
+     between them, and a little smaller — 5 units high at most (6
+     elsewhere), 16 wide (20) */
+  @media (max-width: 767px) {
+    .logos {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(4 * var(--u));
+    }
+    li,
+    a {
+      width: min(16 * var(--u), 5 * var(--u) * var(--ratio));
+    }
+  }
 </style>

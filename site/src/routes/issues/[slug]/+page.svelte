@@ -402,7 +402,7 @@
           </span>
         {/if}
         {#if issue.publication.buyUrl}
-          <span class="hover link stretched buy fade" style:--i={4} onpointerenter={point('contents')} onpointerleave={unpoint}>
+          <span class="hover link stretched label-pill fade" style:--i={4} onpointerenter={point('contents')} onpointerleave={unpoint}>
             <a href={issue.publication.buyUrl} {...opens(issue.publication.buyUrl)}>Buy</a>
           </span>
         {/if}
@@ -435,7 +435,7 @@
               onfocusout={rest}
             >
               <span class="image" style:--ratio={entry.image.ratio} aria-hidden="true"
-                ><Picture image={entry.image.image} sizes="{Math.ceil(96 * entry.image.ratio)}px" /></span
+                ><Picture image={entry.image.image} sizes="{Math.ceil(160 * entry.image.ratio)}px" /></span
               >
               <span class="title"><a href={entry.href}>{entry.title}</a></span>
               <span class="by">{entry.by}</span>
@@ -649,11 +649,17 @@
     .entry {
       max-width: none;
     }
+    /* Two lines between the pieces (8 units, Marco, 10 Dec; before 4) */
+    .contents {
+      gap: calc(8 * var(--u));
+    }
+    /* Each piece's image: 20 units high (Marco, 10 Dec: bigger — before
+       12), in its own format; a wide one at most as wide as the column */
     .entry .image {
       display: block;
       position: relative; /* holds its picture */
-      width: calc(12 * var(--u) * var(--ratio));
-      height: calc(12 * var(--u));
+      width: min(100%, calc(20 * var(--u) * var(--ratio)));
+      aspect-ratio: var(--ratio);
       margin-bottom: calc(2 * var(--u));
       background: color-mix(in srgb, var(--ink) calc(var(--lit) * var(--lit-tint)), var(--band));
       transition: --lit var(--hover);

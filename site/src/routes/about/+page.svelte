@@ -45,11 +45,16 @@
     <!-- Mobile only: on desktop the text is on the right -->
     <div class="blocks mobile fade" style:--i={0} out:leave|global>
       <Blocks blocks={about.text} />
-      {#if about.supporters}<section class="supporters">{@render supporters(about.supporters)}</section>{/if}
     </div>
     <Credits rows={about.credits} cascade start={1} />
     <!-- Phone only: the newsletter after the colophon -->
     <Newsletter i={1 + about.credits.length} inline />
+    <!-- Phone only: With the support of, last of all (Marco, 10 Dec) -->
+    {#if about.supporters}
+      <section class="supporters mobile fade" style:--i={2 + about.credits.length} out:leave|global>
+        {@render supporters(about.supporters)}
+      </section>
+    {/if}
   </div>
 </Panel>
 
@@ -154,6 +159,11 @@
   @media (max-width: 767px) {
     .mobile {
       display: grid;
+    }
+    /* With the support of: 3 units from its title to the first logo
+       (Marco, 10 Dec; 2 elsewhere) */
+    .supporters.mobile {
+      gap: calc(3 * var(--u));
     }
     .text,
     .text.supported {

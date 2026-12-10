@@ -628,7 +628,9 @@ dd {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.143'%3E%3Cpath d='M0.5 7.5 7.5 0.5M2 0.5h5.5V6'/%3E%3C/svg%3E");
 }
 /* BUY — always a pill (Marco, 8 Dec), wherever it is (the home page,
-   the issues list, an issue's page; desktop and Phone): the Support
+   the issues list, an issue's page; desktop and Phone): `.label-pill`.
+   (Read, before it on the home page, stays a word: Marco, 10 Dec.) The
+   Support
    form's pill (support/Send.svelte: 1px, quiet → full ink) scaled to
    Buy's letters — 11px capitals against Submit's 14px, about ¾: 3 units
    high instead of 4, 1½ units each side of the word instead of 2. It is
@@ -643,12 +645,12 @@ dd {
    (--arrow: the arrow and the space before it, as .label .link::after
    draws them; the pill under the word: `isolation` keeps it in the
    word's own layer.) The link catches the pointer over the whole pill */
-.buy {
+.label-pill {
   --arrow: calc(1.875 * var(--u));
   isolation: isolate;
   color: color-mix(in srgb, var(--bg) calc(var(--lit) * 100%), var(--ink-quiet));
 }
-.buy::before {
+.label-pill::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -664,34 +666,34 @@ dd {
     --lit var(--hover),
     right var(--hover);
 }
-.buy::after {
+.label-pill::after {
   opacity: 0;
   background: color-mix(in srgb, var(--bg) calc(var(--lit) * 100%), var(--ink-quiet));
   transition:
     --lit var(--hover),
     opacity var(--hover);
 }
-.buy a::after {
+.label-pill a::after {
   inset: calc(-0.5 * var(--u)) calc(-1.5 * var(--u));
 }
-.buy:hover::before,
-.buy:has(a:focus-visible)::before {
+.label-pill:hover::before,
+.label-pill:has(a:focus-visible)::before {
   --lit: 1;
   right: calc(-1.5 * var(--u));
 }
-.buy:hover::after,
-.buy:has(a:focus-visible)::after {
+.label-pill:hover::after,
+.label-pill:has(a:focus-visible)::after {
   --lit: 1;
   opacity: 1;
 }
-.buy:has(a:focus-visible) {
+.label-pill:has(a:focus-visible) {
   --lit: 1;
 }
 @media (hover: none) {
-  .buy::before {
+  .label-pill::before {
     right: calc(-1.5 * var(--u));
   }
-  .buy::after {
+  .label-pill::after {
     opacity: 1;
   }
 }
