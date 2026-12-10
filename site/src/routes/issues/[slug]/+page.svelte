@@ -80,9 +80,12 @@
   The view that is off can't be pointed at nor reached with the keyboard
   (inert).
 
-  LIT — where a pointer can hover, the image under the pointer, or whose
-  title is under it, stands out a little more from the background, as
-  the figures' miniatures in an article (a touch of the ink colour).
+  LIT — where a pointer can hover, the image under the pointer, or (in
+  the grid) whose title is under it, stands out a little more from the
+  background, as the figures' miniatures in an article (a touch of the
+  ink colour). In the gallery only the image under the pointer — the one
+  that says Read — not the one whose title is pointed at on the band
+  (Marco, 10 Dec).
 
   MOBILE — one column: abstract, contents (or details); each entry's
   image, small, above its title, lit as its title when touched. The
@@ -301,7 +304,6 @@
         <div class="slide">
           <a
             class="cover"
-            class:lit={at === i + 1}
             style:--ratio={entry.image.ratio}
             href={entry.href}
             aria-label={entry.title}
@@ -540,9 +542,9 @@
     width: calc(min(1, var(--ratio) / (var(--cover-ratio))) * var(--cover-cols) * var(--col));
   }
 
-  /* An entry's image under the pointer, or whose title is: a touch of
-     the ink colour, softly (--lit, as .hover) — as the miniatures of an
-     article's figures (ArticleFigure) */
+  /* An entry's image under the pointer, or (in the grid: .lit) whose
+     title is: a touch of the ink colour, softly (--lit, as .hover) — as
+     the miniatures of an article's figures (ArticleFigure) */
   @media (hover: hover) {
     a.cover {
       transition: --lit var(--hover);
