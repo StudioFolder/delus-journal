@@ -1,0 +1,7 @@
+# Cloudflare (Workers static assets): addresses sent elsewhere. Not a page:
+# Cloudflare reads it and doesn't serve it.
+#
+# /stats: the visit statistics — Umami's login (the editors' account; the
+# numbers themselves stay private). 302: it may point elsewhere one day.
+/stats https://cloud.umami.is/login 302
+/stats/ https://cloud.umami.is/login 302

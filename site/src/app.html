@@ -41,6 +41,19 @@
         }).observe(document.documentElement, {childList: true, subtree: true});
       })(document.documentElement.dataset);
     </script>
+    <!-- Visits are counted by Umami (cloud.umami.is, the editors' account;
+         the same website the holding page was counted under, so the numbers
+         carry on) — only on delusjournal.com: nothing on a preview address
+         or on localhost. Without the "?…" part of an address: the words
+         typed in the search would otherwise be recorded, a view for every
+         letter. No cookies (see the Privacy page). -->
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="b3e39605-83c4-40b0-b0f1-dc6e27dadaa7"
+      data-domains="delusjournal.com,www.delusjournal.com"
+      data-exclude-search="true"
+    ></script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
