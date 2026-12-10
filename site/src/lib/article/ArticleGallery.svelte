@@ -7,15 +7,16 @@
   column on Phone), the whole image within the screen's height (12 units
   kept free above and below). One image at a time: the news' gallery
   (#lib/image/Gallery.svelte, `large`), the pointer's words with where
-  you would go (Previous 2/28, Next 4/28: `count`). The space is
-  as tall as the tallest image at that size, each image at its top:
-  nothing below moves.
-  Its caption: the image's on view, right under it, as wide as it,
-  always shown, as a figure's in the text (letter, then the caption in
-  the notes' type, quiet); the captions of all its images lie in the
-  same place as the images, each under its own, so the room is the
-  tallest of image and caption together — and the one on view fades out
-  and in with its image.
+  you would go (Previous, Next, and under it 2/28, 4/28: `count`).
+  NOTHING AROUND IT MOVES while flipping through it (Marco, 10 Dec): its
+  space is the widest image's, as large as a figure in the text, and
+  every image is as tall as that, centred — a narrower one is narrower
+  (a very vertical one quite small: the large view shows it larger).
+  Its caption: the image's on view, under the space, as wide as the
+  space, always shown, as a figure's in the text (letter, then the
+  caption in the notes' type, quiet); the captions of all its images lie
+  in one place, so the tallest keeps the room — and the one on view fades
+  out and in with its image.
   A click on the image opens the large view, with all the article's
   figures (the page's ArticleLightbox): `onopen(figure, box)`; closing
   on one of this gallery's images, the page asks this gallery to show it
@@ -47,7 +48,9 @@
     at = Math.max(0, figures.indexOf(figure));
     return box;
   }
-  const tallest = $derived(Math.min(...figures.map((f) => f.ratio)));
+
+  // The widest image's proportions: the space's
+  const widest = $derived(Math.max(...figures.map((f) => f.ratio)));
 
   // (as a figure in the text: ArticleFigure's SIZES.inText)
   const SIZES = '(max-width: 767px) 90vw, (max-width: 1199px) 70vw, 45vw';
@@ -64,12 +67,12 @@
     });
 </script>
 
-<figure class="gallery-figure" data-figure={id} style:--tallest={tallest}>
+<figure class="gallery-figure" data-figure={id} style:--widest={widest}>
   <Gallery {figures} sizes={SIZES} large count bind:at bind:box bind:changing onopen={(_, figure, el) => onopen?.(figure, el)} />
   {#if figures.some((f) => f.label || f.caption.length)}
     <figcaption class="captions" class:changing>
       {#each figures as figure, i (i)}
-        <span class="caption" class:shown={i === at} style:--ratio={figure.ratio} aria-hidden={i !== at}>
+        <span class="caption" class:shown={i === at} aria-hidden={i !== at}>
           {#if figure.label}<span class="n">{figure.label}</span>{/if}{#each wordsOf(figure) as word, w (w)}{#if !word.text.trim()}{' '}{:else}<span
                 class:em={word.em}
                 >{#if acronym.test(word.text)}<Acronyms text={word.text} />{:else}{word.text}{/if}</span
@@ -82,19 +85,19 @@
 
 <style>
   /* The sizes, as a figure in the text: --w the widest an image may be
-     (the column, less --less columns), --h the space's height (the
-     tallest image at that width, or the screen's height less 24 units)
-     — measured on this box (a container), by the gallery and the
+     (the column, less --less columns); --h the space's height, the
+     widest image's at that width (at most the screen's height less 24
+     units) — measured on this box (a container), by the gallery and the
      captions inside it */
   .gallery-figure {
     --less: 2; /* Wide and Medium: 14 of 16, 20 of 22 */
     --w: calc(100cqw - var(--less) * var(--col));
-    --h: min(var(--w) / var(--tallest), 100vh - 24 * var(--u));
+    --h: min(var(--w) / var(--widest), 100vh - 24 * var(--u));
     container-type: inline-size;
     margin: 0;
     width: 100%;
     display: grid;
-    --gap: var(--u); /* image to caption */
+    gap: var(--u);
   }
   @media (max-width: 1199px) {
     .gallery-figure {
@@ -104,25 +107,19 @@
   @media (max-width: 767px) {
     .gallery-figure {
       --less: 0; /* Phone: the column */
-      --gap: calc(2 * var(--u));
+      gap: calc(2 * var(--u));
     }
   }
-  /* The images and the captions in one place; each caption as wide as its
-     image, centred, right under it (its height: the width over the
-     proportions, at most --h); the one on view shown (with its image: out
-     while it changes) */
-  .gallery-figure > :global(*) {
-    grid-area: 1 / 1;
-  }
+  /* The captions in one place, as wide as the space (the widest image),
+     centred; the one on view shown (with its image: out while it
+     changes) */
   .captions {
     display: grid;
-    pointer-events: none; /* the gallery's, under it */
+    justify-self: center;
+    width: min(var(--w), var(--h) * var(--widest));
   }
   .caption {
     grid-area: 1 / 1;
-    justify-self: center;
-    width: min(var(--w), var(--h) * var(--ratio));
-    padding-top: calc(min(var(--w) / var(--ratio), var(--h)) + var(--gap));
     font: var(--type-note);
     letter-spacing: normal;
     color: var(--ink-quiet);

@@ -5,9 +5,9 @@
   fades the image out and the other one in, round and round; on the image
   it says Open, and a click opens the large view (`onopen`: the page's
   ArticleLightbox), which closes back onto this image, now the one last
-  seen there (`land`). One image opens too. The space is as tall as the
-  tallest of the images (--tallest: its proportions), each centred in it:
-  nothing below moves while browsing. The keyboard: the image takes the
+  seen there (`land`). One image opens too. The space (news) is as tall
+  as the tallest of the images (--tallest: its proportions), each centred
+  in it: nothing below moves while browsing. The keyboard: the image takes the
   focus, Enter opens, the arrow keys browse; on touch screens a swipe
   browses, a tap opens.
   - As a news item's (routes/events/NewsText.svelte): each image fits a
@@ -15,10 +15,10 @@
     sides beside it.
   - `large` (an article's text, ArticleGallery): each image as large as a
     figure in the text — the sizes come from the holder (--w, the widest;
-    --h, the space's height).
+    --h, the space's height, which every image takes: nothing moves).
   - `count` (an article's): the pointer's words beside the image say
-    where you would go — Previous 2/28, Next 4/28; on the image just Open
-    (Marco, 10 Dec).
+    where you would go — Previous, Next, and under it 2/28, 4/28 (a second
+    line, centred); on the image just Open (Marco, 10 Dec).
   `at`, `box`, `changing` (bind): the image on view, its box, and whether
   one image is giving way to another (the holder's caption follows).
 -->
@@ -107,7 +107,7 @@
         aria-label="Previous image"
         tabindex="-1"
         onclick={tap(() => step(-1))}
-        use:word={many ? `Previous ${nth(-1)}` : 'Previous'}
+        use:word={many ? `Previous\n${nth(-1)}` : 'Previous'}
       ></button>
     {/if}
     <button
@@ -133,7 +133,7 @@
         aria-label="Next image"
         tabindex="-1"
         onclick={tap(() => step(1))}
-        use:word={many ? `Next ${nth(1)}` : 'Next'}
+        use:word={many ? `Next\n${nth(1)}` : 'Next'}
       ></button>
     {/if}
   </div>
@@ -201,16 +201,14 @@
     }
   }
 
-  /* LARGE (an article's text): as tall as the tallest image at its size
+  /* LARGE (an article's text): the space as tall as the holder says
      (--h), each image as wide as it can be within --w and --h — on every
-     screen (the holder's sizes follow the screen) — and at the top, as a
-     figure in the text: its caption (the holder's) right under it */
+     screen (the holder's sizes follow the screen) */
   .gallery.large {
     aspect-ratio: auto;
     height: var(--h);
   }
   .large .image {
-    align-self: start;
     width: min(var(--w), var(--h) * var(--ratio));
   }
 </style>

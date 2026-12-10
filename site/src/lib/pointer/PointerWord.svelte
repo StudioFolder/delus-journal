@@ -25,7 +25,8 @@
     z-index: 2;
     transform: translate(-50%, -50%);
     font: var(--type-ui);
-    white-space: nowrap;
+    white-space: pre; /* one line, or the lines it is given (a gallery's count) */
+    text-align: center;
     pointer-events: none;
     color: #fff;
     mix-blend-mode: difference;
