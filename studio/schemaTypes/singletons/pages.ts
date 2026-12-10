@@ -240,6 +240,42 @@ const shorterText = {
   description: 'Optional: shown on the home page instead of the abstract. Leave empty to show the abstract.',
 } as const
 
+// An issue highlight's video, played across the whole background of the
+// home page in place of the issue's cover (10 Dec, Marco) — not on phones,
+// which always show the cover. Two files, made from the filmed original
+// by docs/sources/video-import/convert.py: the standard one (H.264,
+// 1920 px), which every browser plays, and the sharp one (HEVC, 2560 px),
+// used where the browser plays it and the screen needs it.
+const video = defineField({
+  name: 'video',
+  title: 'Video',
+  type: 'object',
+  description:
+    'Optional: plays across the whole background of the home page, in place of the cover. Phones always show the cover. Upload the two files made by the conversion.',
+  fields: [
+    defineField({
+      name: 'small',
+      title: 'Standard file',
+      type: 'file',
+      options: {accept: 'video/mp4'},
+      description: 'The file ending in _1080.mp4 — the one every browser plays.',
+    }),
+    defineField({
+      name: 'large',
+      title: 'Sharp file',
+      type: 'file',
+      options: {accept: 'video/mp4'},
+      description: 'The file ending in _1440.mp4 — shown on large and dense screens.',
+    }),
+  ],
+  validation: (r) =>
+    r.custom((value?: {small?: {asset?: unknown}; large?: {asset?: unknown}}) =>
+      value?.large?.asset && !value?.small?.asset
+        ? 'Add the standard file too (_1080.mp4): without it the video is not shown'
+        : true
+    ),
+})
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Home and Settings',
@@ -252,7 +288,8 @@ export const siteSettings = defineType({
     // shows each kind with its own block: an issue its number with Buy
     // (from its Publisher’s link) or "forthcoming", and its abstract.
     // An issue or an article can have a Shorter text of its own, shown
-    // instead of its abstract (8 Dec, Marco).
+    // instead of its abstract (8 Dec, Marco). An issue can have a Video,
+    // played behind the page in place of its cover (10 Dec, Marco).
     defineField({
       name: 'highlights',
       title: 'Highlights',
@@ -274,6 +311,7 @@ export const siteSettings = defineType({
               validation: (r) => r.required().error('Choose an issue'),
             }),
             defineField({name: 'text', ...shorterText}),
+            video,
           ],
           preview: {
             select: {number: 'issue.number', title: 'issue.title', season: 'issue.season', media: 'issue.cover'},

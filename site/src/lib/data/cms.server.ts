@@ -401,7 +401,12 @@ function highlightOf(h: Doc): Highlight | undefined {
   if (h._type === 'issueHighlight') {
     // (`h._ref`: until 8 Dec an issue highlight was the bare reference)
     const slug = issue(h.issue?._ref ?? h._ref);
-    return slug ? {_type: 'issueHighlight', issue: slug, ...own} : undefined;
+    // its video, in place of its cover (10 Dec): the standard file is
+    // the one needed, the sharp one comes with it
+    const small = files.get(h.video?.small?.asset?._ref)?.url;
+    const large = files.get(h.video?.large?.asset?._ref)?.url;
+    const video = small ? {video: {small, ...(large && {large})}} : {};
+    return slug ? {_type: 'issueHighlight', issue: slug, ...own, ...video} : undefined;
   }
   if (h._type === 'newsHighlight') {
     const post = docs.find((d) => d._id === h._ref)?.slug?.current;

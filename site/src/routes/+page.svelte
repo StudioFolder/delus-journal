@@ -22,6 +22,11 @@
     image that is a link; over it the pointer is the word Read (use:word,
     #lib/pointer — 8 Dec). It follows the band: when the band
     shrinks, the image moves to the middle of the larger space.
+  - An issue's highlight can have a video in place of its image (Marco,
+    10 Dec): played across the whole screen, under the band
+    (lib/home/Film.svelte); the image's box is then not shown (`filmed`).
+    Not on mobile, nor where videos don't play by themselves: the image,
+    as above.
 
   HIGHLIGHTS — the home page shows a series of them, one at a time
   (fixtures.ts for now; later chosen by the editors). Scrolling moves to
@@ -82,6 +87,7 @@
   import Acronyms from '#lib/type/Acronyms.svelte';
   import Inlines from '#lib/article/Inlines.svelte';
   import Dots from '#lib/home/Dots.svelte';
+  import Film from '#lib/home/Film.svelte';
   import type {Tag} from '#lib/home/highlights.ts';
   import {opens} from '#lib/type/links.ts';
   import Picture from '#lib/image/Picture.svelte';
@@ -150,6 +156,7 @@
   // ---------- Highlights ----------
   const highlights = home.highlights;
   let at = $state(0); // the highlight on view
+  let filmed = $state(false); // it is shown by its video, not by its image (Film)
   let swapping = $state(false); // one highlight is replacing another
   let hidden = $state(false); // text and image faded out, between two highlights
 
@@ -288,6 +295,8 @@
   </noscript>
 </svelte:head>
 
+<Film videos={highlights.map((h) => h.video)} {at} shown={imageShown && !hidden} now={swapping} bind:on={filmed} />
+
 <Panel area="right" cols={COVER_COLUMNS} class="on-ground">
   <a
     href={highlights[at].href}
@@ -296,7 +305,8 @@
     class:own={!!highlights[at].image}
     style:--ratio={highlights[at].image?.ratio}
     class:now={swapping}
-    class:is-hidden={!imageShown || hidden}
+    class:is-hidden={!imageShown || hidden || filmed}
+    inert={filmed}
     {onpointerenter}
     {onpointerleave}
     {onfocusin}

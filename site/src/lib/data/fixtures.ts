@@ -494,8 +494,13 @@ export const people = cms?.people ?? localPeople;
 // issue (`article`: the contribution — its slug here, its key in the CMS
 // — or 'editorial' for the editors' note). `text`: an issue's or an
 // article's own shorter text, shown instead of its abstract (8 Dec).
+// An issue highlight's video, played across the whole screen behind the
+// home page in place of the cover (lib/home/Film.svelte; CMS: the
+// highlight's Video): its two files' addresses — `small`, the standard
+// one (H.264, 1920 px wide), `large`, the sharp one (HEVC, 2560 px)
+export type Video = {small: string; large?: string};
 export type Highlight =
-  | {_type: 'issueHighlight'; issue: string; text?: string | Inline[]}
+  | {_type: 'issueHighlight'; issue: string; text?: string | Inline[]; video?: Video}
   | {_type: 'newsHighlight'; post: string}
   | {_type: 'articleHighlight'; issue: string; article: string; text?: string | Inline[]};
 

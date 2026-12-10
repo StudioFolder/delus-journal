@@ -16,7 +16,10 @@
 // data/images.ts), in its own format; an issue's is its cover (its Cover in
 // the CMS); a news item's is its first image (8 Dec), none: its box stays
 // empty, in the proportions of the book cover.
-import {issues, posts, type Highlight, type Img, type Inline} from '#lib/data/fixtures.ts';
+// An issue's highlight can have a video (`video`, 10 Dec): played across
+// the whole screen in place of the image, where videos play
+// (lib/home/Film.svelte).
+import {issues, posts, type Highlight, type Img, type Inline, type Video} from '#lib/data/fixtures.ts';
 import {entryImage} from '#lib/data/images.ts';
 import {articleHref, editorialHref, editorialTitle, fullDate, issueLabel, plainText} from '#lib/data/format.ts';
 
@@ -32,6 +35,7 @@ export type Shown = {
   href?: string;
   name?: string;
   image?: {ratio: number; image: Img};
+  video?: Video;
 };
 
 // (only an image that has its file: a box of its own format otherwise
@@ -90,6 +94,7 @@ export function shown(highlight: Highlight): Shown {
     ],
     text: highlight.text ?? issue.abstract,
     image: issue.cover && {ratio: Math.round((issue.cover.width / issue.cover.height) * 1000) / 1000, image: issue.cover},
+    ...(highlight.video && {video: highlight.video}),
     href: `/issues/${issue.slug}/`,
     name: `${number.text}, ${issue.title}`
   };
