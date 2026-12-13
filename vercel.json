@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "next": false } },
+  "git": { "deploymentEnabled": { "next": false, "main": false } },
   "buildCommand": "cd site && npm ci && npm run build",
   "outputDirectory": "site/build",
   "headers": [
