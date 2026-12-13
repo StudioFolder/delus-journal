@@ -16,6 +16,10 @@
   - `first`: the `sizes` of a smaller copy of the same image already on
     the page (a figure's miniature, when the figure opens large): that
     copy is drawn at once, under the full one, so the box is never empty.
+  - `kept`: the image was on the screen a moment ago and stays there (a
+    cover travelling from the issues list to its issue —
+    #lib/motion/carry.ts): it is there as soon as it can be drawn,
+    without fading in.
   - Its `alt` is what the image shows, as the CMS says it (`image.alt`:
     the Alternative text of its figure or cover) — for search engines.
     Whoever places a Picture names it for those who can't see it (the
@@ -56,8 +60,9 @@
     sizes,
     first,
     alt,
-    eager = false
-  }: {image?: Img; sizes: string; first?: string; alt?: string; eager?: boolean} = $props();
+    eager = false,
+    kept = false
+  }: {image?: Img; sizes: string; first?: string; alt?: string; eager?: boolean; kept?: boolean} = $props();
   const shows = $derived(alt ?? image?.alt ?? '');
 
   // (the widths asked of the image server, and an SVG loaded as it is: address.ts)
@@ -82,12 +87,13 @@
     <img class="picture" class:cutout={image.alpha} {src} srcset={set} sizes={first} alt="" aria-hidden="true" />
   {/if}
   {#if vector}
-    <span class="picture full sheet" class:loaded data-tone="light" aria-hidden="true"></span>
+    <span class="picture full sheet" class:loaded class:kept data-tone="light" aria-hidden="true"></span>
   {/if}
   <img
     class="picture full"
     class:cutout={image.alpha}
     class:loaded
+    class:kept
     {src}
     srcset={set}
     {sizes}
@@ -127,5 +133,8 @@
   }
   .full.loaded {
     opacity: 1;
+  }
+  .full.kept {
+    transition: none;
   }
 </style>

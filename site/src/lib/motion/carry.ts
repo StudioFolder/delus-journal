@@ -14,12 +14,15 @@
  * notes where every `carry` element is. On the new page `arriving(key)`
  * returns that place if an element with the same key was on view; `land`
  * hides the old one and moves the new one from the old place to its own,
- * with the band's movement (--move). Without a match (a direct visit,
+ * with the band's movement (--move). One of the two is on the screen at
+ * every moment: a new one with pictures (a cover) takes over only once
+ * they can be drawn. Without a match (a direct visit,
  * another issue's abstract on view, mobile, reduced motion) `arriving`
  * returns null and the element simply fades in.
  */
 
 import {still} from './still.ts';
+import {time} from './time.ts';
 
 type Place = {node: HTMLElement; rect: DOMRect};
 
@@ -57,10 +60,29 @@ export function arriving(key: string): Place | null {
   return place;
 }
 
-/** Action for the arriving element: moves it from where it was to its place */
+/** Action for the arriving element: takes over from the one being left, and moves from where that was to its place */
 export function land(node: HTMLElement, from: Place | null) {
   if (!from) return;
-  from.node.style.visibility = 'hidden';
+  // With pictures, only once they can be drawn — until then the one
+  // being left stays on view, whole (the fade-out of its page waits),
+  // and this one is not seen (its empty box would lie over it). At most
+  // --fade-out-time
+  const swap = () => {
+    from.node.style.visibility = 'hidden';
+    node.style.visibility = '';
+  };
+  const pictures = [...node.querySelectorAll('img')];
+  if (pictures.length) {
+    node.style.visibility = 'hidden';
+    const fades = fading(from.node);
+    for (const fade of fades) fade.pause();
+    const drawn = Promise.all(pictures.map((img) => img.decode().catch(() => {})));
+    const late = new Promise((done) => setTimeout(done, time('--fade-out-time')));
+    Promise.race([drawn, late]).then(() => {
+      swap();
+      for (const fade of fades) fade.play();
+    });
+  } else swap();
   const to = node.getBoundingClientRect();
   const dx = from.rect.left - to.left;
   const dy = from.rect.top - to.top;
@@ -70,4 +92,14 @@ export function land(node: HTMLElement, from: Place | null) {
   node.style.transition = 'transform var(--move)';
   node.style.transform = '';
   node.addEventListener('transitionend', () => (node.style.transition = ''), {once: true});
+}
+
+/** The fades under way on an element and on what holds it (its page being left: leave.ts) */
+function fading(node: HTMLElement) {
+  const fades: Animation[] = [];
+  for (let el: HTMLElement | null = node; el; el = el.parentElement)
+    for (const one of el.getAnimations())
+      if (one.playState === 'running' && (one.effect as KeyframeEffect).getKeyframes().some((frame) => 'opacity' in frame))
+        fades.push(one);
+  return fades;
 }

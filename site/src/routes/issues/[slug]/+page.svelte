@@ -279,7 +279,8 @@
 <Panel area="rest" class="on-ground">
   <div class="views" style:--cover-cols={COVER_COLUMNS} bind:this={views}>
     <!-- The gallery fades only once the view has been changed: arriving,
-         its cover is there from the first instant (it may come from the list) -->
+         its cover is there from the first instant (it may come from the list:
+         then its image doesn't fade in either — Picture's `kept`) -->
     <div
       class="gallery"
       class:fade={changed}
@@ -298,7 +299,7 @@
           aria-label="Cover of {issue.title}"
           use:land={from.cover}
           out:leave|global
-        ><Picture image={issue.cover} sizes={SIZES.gallery} eager /></div>
+        ><Picture image={issue.cover} sizes={SIZES.gallery} kept={!!from.cover} eager /></div>
       </div>
       {#each data.contents as entry, i (entry.href)}
         <div class="slide">
