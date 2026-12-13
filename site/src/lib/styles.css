@@ -128,7 +128,7 @@
 
   --sans: 'Styrene B', system-ui, sans-serif;
   --serif: 'Louize', Georgia, serif;
-  --display: 'Louize Display', 'Louize', Georgia, serif; /* large text */
+  --display: var(--serif); /* large text: Louize too */
 }
 
 /* Wide screens (SCREENS, above): what is larger there */
@@ -149,8 +149,7 @@
 
 /*
   FONTS — files in site/static/fonts/
-  Louize Display is not in the repo yet: until its file is added under
-  the name below, large text is set in Louize.
+  Large text is set in Louize too (no Display cut).
   Styrene B is still .otf (as on the holding page); replace with .woff2
   when available.
 
@@ -159,14 +158,6 @@
   here, on the font itself, so it holds wherever Louize is used and
   never touches Styrene B.
 */
-@font-face {
-  font-family: 'Louize Display';
-  src: url('/fonts/205TF-LouizeDisplay-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  font-feature-settings: 'onum'; /* old-style figures */
-}
 @font-face {
   font-family: 'Louize';
   src: url('/fonts/205TF-Louize-Regular.woff2') format('woff2');
@@ -187,13 +178,6 @@
   font-family: 'Styrene B';
   src: url('/fonts/StyreneB-Regular.otf') format('opentype');
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Styrene B';
-  src: url('/fonts/StyreneB-Medium.otf') format('opentype');
-  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
