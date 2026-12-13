@@ -57,7 +57,8 @@
 
   // THE GALLERY (the article's): opened from a news item's image on the
   // item's images (NewsText), back onto that image when it closes; the
-  // texts fade out meanwhile
+  // texts fade out meanwhile. Picking an item in the list while it is
+  // open closes it (it fades out): the texts come back on that item
   let lightbox: ArticleLightbox;
   let gallery = $state.raw<Figure[]>([]);
   let land: ((figure: Figure) => HTMLElement) | undefined;
@@ -87,16 +88,18 @@
   afterNavigate(() => {
     onView = page.params.slug ?? first;
     show(onView);
+    lightbox?.dismiss();
   });
 
   // Brings an item's text into view, from its beginning: at once when the
-  // column has just appeared, smoothly when it was already there
+  // column has just appeared (or is out of the way, under the gallery),
+  // smoothly when it was already there
   function show(slug: string) {
     const item = texts?.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
     if (!texts || !item) return;
     const top = item.offsetTop;
     item.scrollTop = 0; // a long text read halfway before
-    const smooth = texts === placed && !still();
+    const smooth = texts === placed && !still() && !textsHidden;
     placed = texts;
     if (!smooth) return void (texts.scrollTop = top);
     steering = true;

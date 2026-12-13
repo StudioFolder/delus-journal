@@ -39,6 +39,10 @@
   is first brought to the passage that names it, so the reader comes
   back there.
   With reduced motion the image doesn't travel: it changes place at once.
+  CLOSED BY THE PAGE (`dismiss()`) — when what lies under it changes
+  (What's On: another item picked in the list while an image is large):
+  nothing travels, as from the grid — it all fades out and the text
+  comes back. At any moment, also while opening or changing.
 
   From the page: `bind:this`, then `show(figure, miniature)`; `hidden`
   (bind) says when the text and the notes must be out of the way. The
@@ -112,9 +116,11 @@
     phase = 'opening';
     hidden = true; // 1. the text fades out
     await wait(time('--fade-out-time'));
+    if (phase !== 'opening') return; // (dismissed meanwhile)
     moving = !still(); // 2. the image goes to the middle
     place = '';
     await wait(moving ? time('--move-time') : 0);
+    if (phase !== 'opening') return;
     moving = false;
     phase = 'open'; // 3. the caption and the words fade in
   }
@@ -124,6 +130,7 @@
     if (phase !== 'open' || !figure || figures.length < 2) return;
     phase = 'changing'; // the figure fades out…
     await wait(time('--fade-out-time'));
+    if (phase !== 'changing') return; // (dismissed meanwhile)
     const at = figures.indexOf(figure);
     figure = figures[(at + by + figures.length) % figures.length];
     await tick();
@@ -142,6 +149,7 @@
     grid = false;
     phase = 'changing'; // the grid fades out…
     await wait(time('--fade-out-time'));
+    if (phase !== 'changing') return; // (dismissed meanwhile)
     figure = which;
     await tick();
     phase = 'open'; // …and the figure fades in
@@ -173,6 +181,19 @@
     phase = 'closed';
     grid = plain = leaving = false;
     if (byKeyboard) miniature?.focus({preventScroll: true});
+  }
+
+  // Closed by the page: it fades out where it is, then the text fades in
+  export async function dismiss() {
+    if (leaving || phase === 'closed') return;
+    leaving = plain = true;
+    moving = false;
+    phase = 'closing';
+    await wait(time('--fade-out-time'));
+    hidden = false;
+    await wait(time('--fade-time'));
+    phase = 'closed';
+    grid = plain = leaving = false;
   }
 
   function keys(e: KeyboardEvent) {
