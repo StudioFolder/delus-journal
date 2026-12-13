@@ -246,12 +246,23 @@
   // than a unit of it is below what is shown. Measured when it scrolls,
   // when anything in the page is added or removed (a page arriving, the
   // contents ↔ colophon), when the window changes size, when the fonts
-  // arrive
+  // arrive. The same measure says when a box holds all of its content
+  // (`data-fits`): it is shorter than its room — so it has its content's
+  // own height — and what is outside it, at most a unit, can only be
+  // what sticks out of its last line (descenders reach below their
+  // line). Such a box cuts nothing (styles: "A box that holds all of its
+  // content"). A box as tall as its room is left as it is, whatever is
+  // outside
   $effect(() => {
     const boxes = () => document.querySelectorAll<HTMLElement>('.on-band.from-top > *');
     const measure = (box: HTMLElement) => {
       const unit = parseFloat(getComputedStyle(box).getPropertyValue('--u')) || 8;
-      box.toggleAttribute('data-more', box.scrollHeight - box.clientHeight - box.scrollTop > unit);
+      const outside = box.scrollHeight - box.clientHeight;
+      box.toggleAttribute('data-more', outside - box.scrollTop > unit);
+      const panel = box.parentElement!;
+      const padding = getComputedStyle(panel);
+      const room = panel.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+      box.toggleAttribute('data-fits', room - box.offsetHeight >= 1 && outside <= unit);
     };
     let frame = 0;
     const all = () => {
@@ -503,6 +514,14 @@
     }
     .stage :global(.on-band.from-top > [data-more]) {
       mask-image: linear-gradient(to bottom, #000 calc(100% - 4 * var(--u)), transparent);
+    }
+    /* A box that holds all of its content doesn't scroll, and so doesn't
+       cut: the descenders of its last line reach a little below the
+       line's own height (Louize at 28/32: 3px) and the box, ending on
+       that line, trimmed them (Marco, 13 Dec: the g of the home's
+       statement). `data-fits`, set by the same script */
+    .stage :global(.on-band.from-top > [data-fits]) {
+      overflow: visible;
     }
   }
   .stage :global(.on-band.from-bottom) {
