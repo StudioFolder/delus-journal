@@ -10,6 +10,7 @@ import {
 } from '#lib/data/format.ts';
 import {entryImage} from '#lib/data/images.ts';
 import {brief} from '#lib/head/head.ts';
+import {issueHead} from '#lib/head/scholarly.server.ts';
 import type {EntryGenerator, PageServerLoad} from './$types';
 
 // Which URLs to generate (placeholder list until Sanity is connected)
@@ -44,5 +45,7 @@ export const load: PageServerLoad = ({params}) => {
   const citation = issue.publication.forthcoming ? undefined : issueCitationOf(issue, journal);
   // The page's head: "Issue 01, Chasing Water" (Issue 00's title is the journal's name)
   const title = issue.title === 'DELUS' ? issueLabel(issue.number) : `${issueLabel(issue.number)}, ${issue.title}`;
-  return {issue: lean(issue), contents, citation, title, description: brief(issue.abstract)};
+  // Structured data (the issue and its contents) and the image of a link shared (scholarly.server.ts)
+  const head = issueHead(issue, issue.publication.forthcoming ? [] : rows);
+  return {issue: lean(issue), contents, citation, title, description: brief(issue.abstract), head};
 };

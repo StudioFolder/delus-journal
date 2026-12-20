@@ -40,7 +40,7 @@
   import {ready} from '#lib/search/keyboard.ts';
   import * as wireframe from '#lib/image/wireframe.svelte.ts';
   import {side, watch} from '#lib/pointer/side.svelte.ts';
-  import {pageTitle, sections, unlisted} from '#lib/head/head.ts';
+  import {ld, pageTitle, sections, unlisted, type Head} from '#lib/head/head.ts';
   import {issueLabel} from '#lib/data/format.ts';
 
   // (`data.site`: the few things every page needs from the contents — +layout.ts)
@@ -63,6 +63,9 @@
     description: (!page.error && page.data.description) || site.description,
     url: `${site.url}${page.url.pathname}`,
     type: page.data.contribution ? 'article' : 'website',
+    // Google Scholar's tags, structured data, the page's own image for a
+    // link shared (#lib/head/scholarly.server.ts) — where the page has them
+    more: (page.error ? {} : (page.data.head ?? {})) as Head,
     // (a page search engines are asked to leave out: head.ts)
     unlisted: unlisted.has(page.route.id ?? '')
   });
@@ -311,10 +314,12 @@
   <meta property="og:description" content={head.description} />
   <meta property="og:url" content={head.url} />
   <meta property="og:type" content={head.type} />
-  <meta property="og:image" content="{site.url}/og-image.png" />
+  <meta property="og:image" content={head.more.image ?? `${site.url}/og-image.png`} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  {#each head.more.meta ?? [] as [name, content], i (i)}<meta {name} {content} />{/each}
+  {#if head.more.data}{@html ld(head.more.data)}{/if}
 </svelte:head>
 
 <div

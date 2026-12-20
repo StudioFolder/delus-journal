@@ -118,13 +118,21 @@ export function citationOf(
 ): Inline[] {
   const by = nameList(authors.map((a, i) => (i ? a.name : a.sortName)));
   const title = /[?!]$/.test(contribution.title) ? contribution.title : `${contribution.title}.`;
-  const place = issue.contributions.indexOf(contribution); // -1: the editorial, before them all
-  const next = issue.contributions[place + 1]?.page;
-  const pages = contribution.page
-    ? `: ${contribution.page}${next && next - 1 > contribution.page ? `–${next - 1}` : ''}`
-    : '';
+  const {first, last} = pagesOf(issue, contribution);
+  const pages = first ? `: ${first}${last ? `–${last}` : ''}` : '';
   const doi = contribution.doi ? ` ${doiUrl(contribution.doi)}.` : '';
   return [`${by}. “${title}” `, {em: journal}, `, no. ${issue.number} (${issue.date})${pages}.${doi}`];
+}
+
+/**
+ * A piece's pages in print: its first, and its last — the page before
+ * the next contribution's first (the editorial, not among them: before
+ * the first contribution's) — where known (the citation; Google Scholar)
+ */
+export function pagesOf(issue: Issue, contribution: Contribution): {first?: number; last?: number} {
+  const first = contribution.page;
+  const next = issue.contributions[issue.contributions.indexOf(contribution) + 1]?.page; // (-1 + 1: the first)
+  return {first, last: first && next && next - 1 > first ? next - 1 : undefined};
 }
 
 /** Inline pieces as plain text (what is copied to the clipboard) */

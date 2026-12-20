@@ -50,6 +50,13 @@ export function brief(text: string | Inline[] | undefined, max = 160): string | 
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.–—-]+$/, '')}…`;
 }
 
+/** What a page tells search engines besides its title and description (scholarly.server.ts) */
+export type Head = {meta?: [string, string][]; data?: Record<string, unknown>; image?: string};
+
+/** Structured data (scholarly.server.ts) as the script search engines read: `<` written so that no text can end it */
+export const ld = (data: object) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
 /** The first paragraph of a text, for a page without an abstract */
 export const opening = (body?: Block[]) =>
   body?.find((b): b is string | Inline[] => typeof b === 'string' || Array.isArray(b));

@@ -1,8 +1,10 @@
 import {error} from '@sveltejs/kit';
 import {issues, journal, lean, type Contribution} from '#lib/data/fixtures.ts';
 import {previewsOf} from '#lib/data/images.ts';
-import {citationOf, editorialTitle, editorsOf, issueLabel, surnameFirst} from '#lib/data/format.ts';
+import {citationOf, editorialHref, editorialTitle, editorsOf, issueLabel, surnameFirst} from '#lib/data/format.ts';
+import {entryImage} from '#lib/data/images.ts';
 import {brief, opening} from '#lib/head/head.ts';
+import {articleHead} from '#lib/head/scholarly.server.ts';
 import type {EntryGenerator, PageServerLoad} from './$types';
 
 // Which URLs to generate (placeholder list until Sanity is connected)
@@ -33,5 +35,7 @@ export const load: PageServerLoad = ({params}) => {
   const citation = citationOf(issue, contribution, by, journal);
   // The page's head: "A Note from the Editors, Issue 01", and how the text opens
   const title = `${editorialTitle}, ${issueLabel(issue.number)}`;
-  return {contribution, authors, issue: lean(issue), citation, previews: previewsOf(contribution.body), title, description: brief(opening(contribution.body))};
+  // Google Scholar's tags, structured data and the image of a link shared (scholarly.server.ts)
+  const head = articleHead(issue, contribution, by, editorialHref(issue), entryImage(issue, 0).image);
+  return {contribution, authors, issue: lean(issue), citation, previews: previewsOf(contribution.body), title, description: brief(opening(contribution.body)), head};
 };
