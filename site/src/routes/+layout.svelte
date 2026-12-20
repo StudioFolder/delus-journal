@@ -150,6 +150,17 @@
       : (nav.find((item) => isActive(item.href))?.label ??
           legal.find((text) => isActive(`/${text.slug}/`))?.title)
   );
+  // Phone: the name is a link to what it names (Marco, 20 Dec) — the
+  // section's page; under an issue, the issue. Not on that page itself.
+  // Its look doesn't change
+  const sectionHref = $derived.by(() => {
+    if (wide) return undefined;
+    const href = small
+      ? issue && back
+      : (nav.find((item) => isActive(item.href))?.href ??
+        legal.map((text) => `/${text.slug}/`).find(isActive));
+    return href && href !== page.url.pathname ? href : undefined;
+  });
 
   // The window carries the tone as the stage does: on a phone its colour
   // is what shows past the page's ends, and around the browser's bars
@@ -339,7 +350,9 @@
     <!-- Phone and Narrow: the section's name (on Phone on DELUS's line) -->
     {#key section}
       {#if section}
-        <p class="section fade" class:on-small={small} style:--i={0} out:leave|global>{section}</p>
+        <p class="section fade" class:on-small={small} style:--i={0} out:leave|global
+          >{#if sectionHref}<a href={sectionHref}>{section}</a>{:else}{section}{/if}</p
+        >
       {/if}
     {/key}
 
@@ -1063,7 +1076,18 @@
     }
     .stage.menu-open .section {
       opacity: 0;
+      pointer-events: none;
       transition: opacity var(--fade-out-time) ease 0s;
+    }
+    /* As a link: the header's height to tap, and a unit at its sides (DELUS
+       stays clear: 4 units away) — unseen */
+    .section a {
+      position: relative;
+    }
+    .section a::after {
+      content: '';
+      position: absolute;
+      inset: calc(-3 * var(--u)) calc(-1 * var(--u));
     }
     /* Content at the bottom ends above the bottom zone */
     .stage :global(.on-band.from-bottom) {
