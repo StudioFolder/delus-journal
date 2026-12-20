@@ -377,7 +377,7 @@ function postOf(p: Doc): Post {
   const images = (p.images ?? []).flatMap((f: Doc) => {
     const figure = figureOf(f);
     const line = (typeof f.credit === 'string' && f.credit.trim()) || credit;
-    return !figure ? [] : [line ? {...figure, caption: credited(figure.caption, quoted(line))} : figure];
+    return !figure ? [] : [line ? {...figure, caption: credited(figure.caption, quoted(line)), credit: quoted(line)} : figure];
   });
   return {
     slug: p.slug.current,

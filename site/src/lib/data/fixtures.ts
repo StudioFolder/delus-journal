@@ -80,7 +80,9 @@ export type Spread = Img & {preview?: string; focus?: {x: number; y: number}};
 // `inText`: large, in the text's column, between the paragraphs — not a
 // miniature in the margin (Sanity: the figure's Place, "In the text")
 // `alt`: what the image shows, for screen readers (Sanity: Alternative text)
-export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img; inText?: boolean; alt?: string};
+// (`credit`: a news item's image — its credit, shown apart under the
+// image on the page; in the large view it follows the caption)
+export type Figure = {label?: string; ratio: number; caption: Inline[]; image?: Img; inText?: boolean; alt?: string; credit?: string};
 // A block: a paragraph (a plain string, or inline pieces), a quote
 // (Sanity: the Quote style), a chapter title (Sanity: the Heading style)
 // or a figure (Sanity: an image between two paragraphs), placed after the
