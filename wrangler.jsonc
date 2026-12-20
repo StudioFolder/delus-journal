@@ -3,7 +3,7 @@
 //   build command:  cd site && npm ci && npm run build
 //   deploy command: npx wrangler deploy
 //   (other branches, as `next`: npx wrangler versions upload — a preview URL)
-// Node: .node-version (22, as on Vercel and locally; the site needs >= 22.17).
+// Node: .node-version (22, as locally; the site needs >= 22.17).
 // Every page is prerendered with a trailing slash (about/index.html):
 // "auto-trailing-slash" serves /about/ and sends /about there. An address
 // that doesn't exist gets the site's own 404 page (404.html, written by

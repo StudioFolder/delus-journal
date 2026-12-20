@@ -2,8 +2,7 @@
 # Cloudflare reads it and doesn't serve it.
 #
 # Search engines index only delusjournal.com: every workers.dev address of
-# the site (its own, each preview's) answers "noindex" — as the rule in
-# vercel.json does on Vercel. A preview on a custom domain would need a
-# line of its own here.
+# the site (its own, each preview's) answers "noindex". A preview on a
+# custom domain would need a line of its own here.
 https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
