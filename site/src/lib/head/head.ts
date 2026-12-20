@@ -33,11 +33,10 @@ export const sections: Record<string, string> = {
 /**
  * The pages kept out of search engines (`noindex`, and no canonical
  * address), by route: the search — its results are not a page to find —
- * and the pages still empty, Shop and a contributor's own. Take a page
- * off this list once it is built, and add it to the sitemap
- * (routes/sitemap.xml).
+ * and a contributor's own page, still empty. Take a page off this
+ * list once it is built, and add it to the sitemap (routes/sitemap.xml).
  */
-export const unlisted = new Set(['/search', '/shop', '/contributors/[slug]']);
+export const unlisted = new Set(['/search', '/contributors/[slug]']);
 
 /** The site's own title, and a page's: "Chasing Water — DELUS" */
 export const pageTitle = (name?: string, tagline = '') => (name ? `${name} — DELUS` : `DELUS — ${tagline}`);

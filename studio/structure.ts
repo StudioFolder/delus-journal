@@ -65,7 +65,6 @@ export const structure: StructureResolver = (S) =>
       singleton(S, 'support', 'Support'),
       requests(S),
       subscribers(S),
-      singleton(S, 'shop', 'Shop'),
       S.divider(),
       singleton(S, 'imprint', 'Imprint'),
       singleton(S, 'privacy', 'Privacy'),

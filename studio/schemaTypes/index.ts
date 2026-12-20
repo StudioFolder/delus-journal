@@ -6,9 +6,9 @@ import {person} from './documents/person'
 import {post} from './documents/post'
 import {supportRequest} from './documents/supportRequest'
 import {subscriber} from './documents/subscriber'
-import {about, support, shop, imprint, privacy, siteSettings} from './singletons/pages'
+import {about, support, imprint, privacy, siteSettings} from './singletons/pages'
 
-export const singletonTypes = new Set(['about', 'support', 'shop', 'imprint', 'privacy', 'siteSettings'])
+export const singletonTypes = new Set(['about', 'support', 'imprint', 'privacy', 'siteSettings'])
 
 // Made only by the site's forms, never in the Studio (one made here would
 // get an ID without a dot, readable by anyone: see supportRequest.ts,
@@ -32,7 +32,6 @@ export const schemaTypes = [
   subscriber,
   about,
   support,
-  shop,
   imprint,
   privacy,
   siteSettings,

@@ -186,15 +186,6 @@ export const support = defineType({
   preview: {prepare: () => ({title: 'Support'})},
 })
 
-export const shop = defineType({
-  name: 'shop',
-  title: 'Shop',
-  type: 'document',
-  description: 'The grid of issues is generated from the issues themselves.',
-  fields: [defineField({name: 'intro', title: 'Intro', type: 'simpleText'})],
-  preview: {prepare: () => ({title: 'Shop'})},
-})
-
 // Imprint and Privacy: reached from the footer (desktop) and the menu
 // (phone), laid out as News. The text's headings (style Heading) open
 // its sections.
