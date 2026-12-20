@@ -119,6 +119,7 @@ type Page = {currency: string; tiers: Tier[]};
 const TEXTS = {
   organisation: 300,
   vat: 60,
+  web: 300,
   name: 200,
   surname: 200,
   email: 254,
@@ -132,6 +133,7 @@ const TEXTS = {
 type Text = keyof typeof TEXTS;
 const NEEDED: Text[] = ['name', 'surname', 'email', 'address', 'postcode', 'city', 'country'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const WEB = /^(https?:\/\/)?[^\s\/@]+\.[^\s\/@]{2,}(\/\S*)?$/i;
 const MESSAGE_WORDS = 100;
 const words = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 const MOST = 1_000_000; // a donation, at most (no such limit on the page)
@@ -147,9 +149,10 @@ function check(sent: Record<string, unknown>, page: Page): Record<string, string
     t[name] = value.trim();
   }
   t.email = t.email.toLowerCase();
-  if (kind === 'donation') t.organisation = t.vat = '';
+  if (kind === 'donation') t.organisation = t.vat = t.web = '';
   if ([...NEEDED, ...(kind === 'sponsorship' ? (['organisation'] as const) : [])].some((name) => !t[name])) return null;
   if (!EMAIL.test(t.email) || !countries.has(t.country)) return null;
+  if (t.web && !WEB.test(t.web)) return null;
   const region = REGIONS[t.country];
   if (region ? !region.list.includes(t.region) : t.region) return null;
   if (words(t.message) > MESSAGE_WORDS) return null;

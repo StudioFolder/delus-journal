@@ -11,6 +11,7 @@
     needs it on the invoice); name, email, invoice address — the country
     from a list, and a state or province where the country needs one (the
     United States, Canada, Australia: regions.ts);
+  - (a sponsorship) its website, if it has one (20 Dec, Marco);
   - last, a message for the editors, if any: it grows as it is typed; a
     hundred words at most (counted for its last 20 words, Field.svelte).
   Six tracks: names two a line, email and address a line each, postcode,
@@ -87,6 +88,7 @@
     | 'city'
     | 'country'
     | 'region'
+    | 'web'
     | 'message';
   // In the order of the page (Enter goes through them in this order)
   // A state or province, where the country needs one (regions.ts)
@@ -99,10 +101,11 @@
     'postcode',
     'city',
     'country',
-    ...(region ? (['region'] as const) : []),
-    'message'
+    ...(region ? (['region'] as const) : [])
   ]);
-  const names = $derived<Name[]>(kind === 'donation' ? ['amount', ...who] : ['tier', 'office', 'vat', ...who]);
+  const names = $derived<Name[]>(
+    kind === 'donation' ? ['amount', ...who, 'message'] : ['tier', 'office', 'vat', ...who, 'web', 'message']
+  );
   // Another country: the region chosen for the last one goes
   $effect(() => {
     if (draft.region && !region?.list.includes(draft.region)) draft.region = '';
@@ -115,6 +118,8 @@
   const words = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // A website: a name with a dot, http(s):// or not (example.org, www.example.org/en)
+  const WEB = /^(https?:\/\/)?[^\s\/@]+\.[^\s\/@]{2,}(\/\S*)?$/i;
   function problem(name: Name): string {
     if (name === 'amount') {
       if (draft.choice === null) return 'Please choose an amount';
@@ -122,6 +127,7 @@
     }
     if (name === 'tier') return draft.tier === null ? 'Please choose one' : '';
     if (name === 'vat') return ''; // (not every office has one)
+    if (name === 'web') return !draft.web.trim() || WEB.test(draft.web.trim()) ? '' : 'Please check this address';
     if (name === 'message') return words(draft.message) > MESSAGE_WORDS ? `Please keep it to ${MESSAGE_WORDS} words` : '';
     if (name === 'region' && !region) return '';
     const v = draft[name].trim();
@@ -184,6 +190,7 @@
       tier: tier && {label: tier.label, amount: tier.amount},
       organisation: sponsor ? draft.office : '',
       vat: sponsor ? draft.vat : '',
+      web: sponsor ? draft.web : '',
       name: draft.name,
       surname: draft.surname,
       email: draft.email,
@@ -430,6 +437,22 @@
         appear
         options={region.list}
         autocomplete="address-level1"
+        enterkeyhint="next"
+      />
+    {/if}
+    <!-- A sponsorship: its website, if it has one -->
+    {#if kind === 'sponsorship'}
+      <Field
+        label="Website (optional)"
+        name="web"
+        bind:value={draft.web}
+        message={problem('web')}
+        {submits}
+        size="whole"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
         enterkeyhint="next"
       />
     {/if}

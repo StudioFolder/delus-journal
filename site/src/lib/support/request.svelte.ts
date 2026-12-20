@@ -20,6 +20,7 @@ export type Request = {
   tier?: {label: string; amount: number}; // a sponsorship, as shown
   organisation: string;
   vat: string;
+  web: string; // a sponsorship's website (not `website`: that is the bots' field)
   name: string;
   surname: string;
   email: string;

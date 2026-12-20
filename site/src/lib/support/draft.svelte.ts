@@ -18,6 +18,7 @@ export type Draft = {
   tier: number | null; // a sponsorship: the place of its tier
   office: string; // a sponsorship: the office's name, as printed
   vat: string; // a sponsorship: its VAT number, if it has one
+  web: string; // a sponsorship: its website, if it has one
   name: string;
   surname: string;
   email: string;
@@ -36,6 +37,7 @@ const blank = (kind: Kind): Draft => ({
   tier: null,
   office: '',
   vat: '',
+  web: '',
   name: '',
   surname: '',
   email: '',

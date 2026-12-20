@@ -60,6 +60,7 @@ export const supportRequest = defineType({
     sent('city', 'City'),
     sent('country', 'Country'),
     sent('region', 'State / Province'),
+    sent('web', 'Website'),
     sent('message', 'Message', 'text'),
   ],
   orderings: [{title: 'Received, newest first', name: 'receivedDesc', by: [{field: 'received', direction: 'desc'}]}],
