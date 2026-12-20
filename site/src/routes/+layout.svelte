@@ -422,12 +422,22 @@
   /* --foot-room: what the footer takes at the bottom of the band — its
      5 units from the bottom, its lines (one; two or three on Narrow
      screens, measured: --foot), then 5 units of air: 12 units where it
-     is one line */
+     is one line.
+     --cover-width: the cover's box right of the band (the home's image,
+     the Issues list's covers, an issue's gallery): 13 columns wide
+     (COVER_COLUMNS in layouts.ts: change both together), unless the
+     window is too short for that — then only as high as the band's
+     content (12 units from the top, --foot-room from the bottom), so it
+     stays clear of the Support word and the footer (20 Dec) */
   .stage {
     position: fixed;
     inset: 0;
     background: var(--bg);
     --foot-room: calc(10 * var(--u) + var(--foot, 2 * var(--u)));
+    --cover-width: min(
+      13 * var(--col),
+      (100dvh - 12 * var(--u) - var(--foot-room)) * (var(--cover-ratio))
+    );
   }
 
   .page {

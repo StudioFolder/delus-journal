@@ -95,7 +95,6 @@
   import {onDestroy, tick, untrack} from 'svelte';
   import Panel from '#lib/grid/Panel.svelte';
   import ViewSwitch from '#lib/grid/ViewSwitch.svelte';
-  import {COVER_COLUMNS} from '#lib/grid/layouts.ts';
   import {leave} from '#lib/motion/leave.ts';
   import {arriving, land} from '#lib/motion/carry.ts';
   import {time} from '#lib/motion/time.ts';
@@ -277,7 +276,7 @@
 </script>
 
 <Panel area="rest" class="on-ground">
-  <div class="views" style:--cover-cols={COVER_COLUMNS} bind:this={views}>
+  <div class="views" bind:this={views}>
     <!-- The gallery fades only once the view has been changed: arriving,
          its cover is there from the first instant (it may come from the list:
          then its image doesn't fade in either — Picture's `kept`) -->
@@ -530,7 +529,7 @@
   }
   .slide .cover {
     display: block;
-    width: calc(var(--cover-cols) * var(--col));
+    width: var(--cover-width); /* the cover's box: smaller in short windows */
   }
   /* An entry's image keeps its own format (--ratio, width / height), as
      large as fits in the cover's box */
@@ -540,7 +539,7 @@
     background: color-mix(in srgb, var(--ink) calc(var(--lit) * var(--lit-tint)), var(--band));
   }
   .slide a.cover {
-    width: calc(min(1, var(--ratio) / (var(--cover-ratio))) * var(--cover-cols) * var(--col));
+    width: calc(min(1, var(--ratio) / (var(--cover-ratio))) * var(--cover-width));
   }
 
   /* An entry's image under the pointer, or (in the grid: .lit) whose

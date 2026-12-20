@@ -431,6 +431,15 @@
     width: calc(min(1, var(--ratio) / (var(--cover-ratio))) * 100%);
     margin-inline: auto;
   }
+  /* Right of the band: the cover's box is --cover-width (smaller in short
+     windows), in the middle of its place */
+  :global(.on-ground) > a.image {
+    width: var(--cover-width);
+    margin-inline: auto;
+  }
+  :global(.on-ground) > a.image.own {
+    width: calc(min(1, var(--ratio) / (var(--cover-ratio))) * var(--cover-width));
+  }
   @media (hover: hover) {
     a.image:hover {
       --lit: 1;
