@@ -46,7 +46,7 @@
     lies on a white sheet, in both tones (Marco, 24 Nov: in the dark tone,
     a white ground under the whole image; 20 Dec: in the light one too —
     it had been the light tone's ground, now the page's own colour). Its
-    colour: --sheet. It fades in and dims with the drawing.
+    colour: --paper. It fades in and dims with the drawing.
 -->
 <script lang="ts">
   import {wire} from './wireframe.svelte.ts';
@@ -123,7 +123,7 @@
     background: none !important;
   }
   .sheet {
-    background: var(--sheet);
+    background: var(--paper);
   }
   .full {
     opacity: 0;

@@ -75,8 +75,9 @@
      calc(), write it in brackets: (var(--cover-ratio)) */
   --cover-ratio: 518 / 626;
   /* The paper under a drawing (an SVG: Picture), in both tones (Marco,
-     20 Dec: white — the light ground had become the page's own colour) */
-  --sheet: #ffffff;
+     20 Dec: white — the light ground had become the page's own colour).
+     (Not --sheet: on Phone that is where the page begins, +layout) */
+  --paper: #ffffff;
   /* An image under the pointer stands out from the background by this
      much of the ink colour (figures of an article, images of an issue) */
   --lit-tint: 6%;
