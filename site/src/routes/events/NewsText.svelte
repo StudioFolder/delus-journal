@@ -41,7 +41,7 @@
     browse; on touch screens a swipe browses, a tap opens.
     (#lib/image/Gallery.svelte, shared with the articles' galleries, 10 Dec.)
   - CREDIT (Marco, 20 Dec) — the image's credit (its own, else the item's
-    Image credit) a unit under the image, centred, in a caption's type, quiet,
+    Image credit) two units under the image, centred, in a caption's type, quiet,
     only while the pointer is on the image or beside it (or the keyboard
     on it), fading in and out; it changes with the image. It takes no
     room (in the two lines before the text): nothing moves. Not on touch
@@ -189,7 +189,7 @@
     container-type: inline-size; /* (the credit's place: cqw) */
     margin-bottom: calc(4 * var(--u));
   }
-  /* The credit: a unit under the image on view — centred in the space,
+  /* The credit: two units under the image on view (Marco, 20 Dec: more air) — centred in the space,
      in a square box half its width (the whole width on Phone; Gallery):
      its height is that box's, less for a horizontal one (--ratio = width
      / height) — centred on it (a long one stays on one line, reaching
@@ -197,7 +197,7 @@
   .credit {
     --box: 50cqw;
     position: absolute;
-    top: calc(50% + var(--box) / 2 * min(1, 1 / var(--ratio)) + var(--u));
+    top: calc(50% + var(--box) / 2 * min(1, 1 / var(--ratio)) + 2 * var(--u));
     left: 0;
     right: 0;
     display: flex;
