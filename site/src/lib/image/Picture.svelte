@@ -43,12 +43,10 @@
     picture isn't there). The smaller copy (`first`) goes once the full
     one is in: two copies would show through each other at the edges.
   - A DRAWING (an SVG exported from the print PDF: black lines on nothing)
-    lies on a sheet of the light tone's ground, in both tones (Marco,
-    24 Nov: in the dark tone, a white ground under the whole image) — in
-    the light tone the sheet is the page itself; in the dark one it keeps
-    the lines readable. The sheet carries `data-tone="light"`, so its
-    colour is the light tone's --bg (no colour of its own). It fades in
-    and dims with the drawing.
+    lies on a white sheet, in both tones (Marco, 24 Nov: in the dark tone,
+    a white ground under the whole image; 20 Dec: in the light one too —
+    it had been the light tone's ground, now the page's own colour). Its
+    colour: --sheet. It fades in and dims with the drawing.
 -->
 <script lang="ts">
   import {wire} from './wireframe.svelte.ts';
@@ -87,7 +85,7 @@
     <img class="picture" class:cutout={image.alpha} {src} srcset={set} sizes={first} alt="" aria-hidden="true" />
   {/if}
   {#if vector}
-    <span class="picture full sheet" class:loaded class:kept data-tone="light" aria-hidden="true"></span>
+    <span class="picture full sheet" class:loaded class:kept aria-hidden="true"></span>
   {/if}
   <img
     class="picture full"
@@ -125,7 +123,7 @@
     background: none !important;
   }
   .sheet {
-    background: var(--bg);
+    background: var(--sheet);
   }
   .full {
     opacity: 0;
